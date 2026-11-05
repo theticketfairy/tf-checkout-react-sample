@@ -51,9 +51,11 @@ it cannot represent this dependency change. The published seat-map dependency ha
 Node 22/npm 10 experiment, a minimal React 18 + beta.28 lock-only resolution
 completed with peer override warnings, `npm ls --package-lock-only` reported
 invalid React/ReactDOM peers, and strict peer resolution failed. That experiment
-was not a Gatsby install or a seat-flow test. Resolve the mismatch upstream or
-select a reviewed compatible dependency combination, then generate and commit
-a genuine `package-lock.json`. Do not hide it with `--legacy-peer-deps`.
+was not a Gatsby install or a seat-flow test. A separate Gatsby 5.16.1/React 18
+metadata-only probe also failed strict peer resolution on Gatsby's own ESLint
+dependencies; the default npm lock reported an invalid experimental React peer.
+Resolve and qualify the dependency graph, then generate and commit a genuine
+lockfile. Do not hide the SDK mismatch with `--legacy-peer-deps`.
 
 Once the conflict is resolved:
 

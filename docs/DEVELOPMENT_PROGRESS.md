@@ -16,6 +16,9 @@ Chromium: runs `01a1adb5-fdb7-7fe5-9b21-a19741b22493` and
 `01a1adba-a8dd-7372-9579-ba6aae72b5aa` each passed one test. The second run
 used the final proxy-header helper. The fixture confirmed quantity 1, one
 simulated order attempt and one completion in each run.
+After the sample and test changes were committed locally, run
+`01a1adbd-eecd-719c-9277-1b96111b6469` also passed 1/1 against sample commit
+`668274f` and central test commit `02696dc7d`.
 The central scenario is on local branch `codex/sdk-sample-fixture-e2e-20261105`;
 it and the sample changes were uncommitted during that run. The exact scenario
 SHA-256 was `8c22900f88352063f418d2e7f9fb3f86f6f6da4a58f1eb850e0d2f068b6c5645`.
@@ -29,6 +32,19 @@ generate and verify a genuine lockfile; qualify the new checkout layouts and
 their route, add-on, seat-hold and payment-recovery behavior; and restore the
 account, order and resale examples once buyer isolation is verified. The
 real-event and routed prototypes remain gated.
+
+In an isolated Gatsby-only metadata probe, `gatsby@4.20.0` with React 18
+passed npm's strict peer resolution and `npm ls --package-lock-only --all`.
+That version dates from 2022; npm's audit of that probe reported 81 dependency
+advisories, including 2 critical and 50 high, compared with 49, including no
+critical and 27 high, in the Gatsby 5.16.1 metadata probe. These are dependency
+advisory counts, not established exploits in this sample. A separate Gatsby 4
+sample build with an experimental peer-bypass install stopped on a missing
+webpack peer, so it did not qualify that version. The sample remains on Gatsby
+5 rather than downgrading merely to silence peer errors. A pnpm 10 strict
+metadata probe also rejected Gatsby 5's own ESLint, experimental React and
+webpack peer mismatches. Neither probe changes or resolves the SDK's separate
+`tf-seat-map-view` React peer mismatch.
 
 ## 2026-11-04: SDK 2.x sample migration draft (historical)
 
