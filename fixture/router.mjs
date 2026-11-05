@@ -6,7 +6,7 @@ const pathWithoutTrailingSlash = (path) => path.replace(/\/+$/, '') || '/'
 const ticketId = 'fixture-free-ticket'
 
 export function newFixtureState() {
-  return { quantity: 0, orderCreated: false, completed: false }
+  return { quantity: 0, orderCreated: false, completed: false, orderAttempts: 0, completions: 0 }
 }
 
 // Body data is inspected only to reject non-fixture buyer details; it is never
@@ -20,6 +20,9 @@ export function fixtureRoute(method, rawPath, body, state) {
     return { status: 200, body: { exists: 0 } }
   }
   if (!path.startsWith('/api/')) return null
+  // Synthetic counters make it possible to verify the journey independently of
+  // the rendered confirmation. No buyer data or real order exists here.
+  if (method === 'GET' && path === '/api/__fixture/status') return ok({ ...state })
   if (method === 'GET' && path === '/api/v1/event/1') {
     return ok({
       name: 'Fixture Festival (simulation)', slug: 'fixture-festival',
@@ -102,6 +105,7 @@ export function fixtureRoute(method, rawPath, body, state) {
       return reject(422, 'Use only the displayed fictional buyer details and no address or phone.')
     }
     state.orderCreated = true
+    state.orderAttempts += 1
     return ok({ hash: 'fixture-order', total: '0', pay_now: '0', status: 'pending' })
   }
   if (method === 'GET' && path === '/api/v1/order/fixture-order/review') {
@@ -111,6 +115,7 @@ export function fixtureRoute(method, rawPath, body, state) {
   if (method === 'POST' && path === '/api/v1/order/fixture-order/complete_free_registration') {
     if (!state.orderCreated) return reject(409, 'No simulated order exists.')
     state.completed = true
+    state.completions += 1
     return ok({ simulated: true })
   }
   return reject(404, 'This route is not implemented by the local fixture.')

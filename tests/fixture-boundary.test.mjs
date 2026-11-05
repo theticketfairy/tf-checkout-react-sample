@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { FIXTURE_CSP, isFixtureEndpoint, localGatsbyRedirect, validFixtureRequest } from '../fixture/boundary.mjs'
+import { FIXTURE_CSP, cleanGatsbyResponseHeaders, isFixtureEndpoint, localGatsbyRedirect, validFixtureRequest } from '../fixture/boundary.mjs'
 
 test('accepts only the exact loopback host and rejects external origins or proxy targets', () => {
   assert.equal(validFixtureRequest('127.0.0.1:4102', undefined, '/fixture/'), true)
@@ -27,4 +27,15 @@ test('allows only local Gatsby redirects and defines a same-origin content polic
   assert.match(FIXTURE_CSP, /connect-src 'self'/)
   assert.match(FIXTURE_CSP, /frame-src 'none'/)
   assert.match(FIXTURE_CSP, /form-action 'self'/)
+})
+
+test('removes upstream cookies, caching and cross-origin policy before proxying', () => {
+  assert.deepEqual(cleanGatsbyResponseHeaders({
+    'Content-Type': 'text/html',
+    'Cache-Control': 'public',
+    'set-cookie': ['example=value'],
+    'access-control-allow-origin': '*',
+    'Access-Control-Allow-Headers': '*',
+    'content-security-policy': 'default-src *',
+  }), { 'Content-Type': 'text/html' })
 })

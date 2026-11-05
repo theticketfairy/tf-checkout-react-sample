@@ -69,11 +69,12 @@ Open `http://localhost:3002/`. Gatsby reads `.env.development` for
 variables for `npm run build`. Restart or rebuild after changing variables.
 
 Run `npm run test:contracts` for the configuration, guard and fixture-router
-contracts, and `npm run build` after dependency resolution. Seventeen Node contract
-tests passed in an in-memory harness with each source module loaded by a data
-URL; the sample has not been installed, built, or exercised in a browser with
-the packaged SDK. These checks do not establish a working checkout or provider
-integration.
+contracts, and `npm run build` after dependency resolution. On 5 November 2026,
+all 18 contract tests passed. A diagnostic installation using a peer-dependency
+bypass and a separately installed `ajv@8` built the sample with Gatsby 5.16.1,
+Node 24.19.0 and npm 11.17.0. That diagnostic installation is not a supported
+clean install and did not produce a lockfile. Resolve the peer conflict before
+using these commands as a reproducible installation.
 
 ## Local free-order fixture
 
@@ -93,13 +94,19 @@ the same fixture origin with in-memory session storage. It presents a fictional
 zero-total event and accepts only **Demo Buyer** and **demo@example.test** for
 the simulated order; do not enter real buyer, address, phone or card data.
 
-The fixture is under development. The mock router's unit contracts passed, but a
-Gatsby build and full browser/SDK journey have not been run, and its wire shapes
-may need correction. Its intended result is a simulated free completion, not a
-real ticket or evidence of payment-provider behavior. The package currently
-contains `EmbeddedCheckout`; the selector detects the planned ready-made
-single-page, progressive and accordion exports and keeps them unavailable until
-a release includes them.
+The fixture uses the actual published beta.28 `EmbeddedCheckout`. A TesterArmy
+GPT-6 Luna/high Chromium journey completed one free order on 5 November 2026;
+the fixture's independent counters recorded one order and one completion. This
+verifies that fictional path only. It does not issue a real ticket or verify a
+payment provider, a seat map, account journeys or recovery after an interruption.
+The selector detects the planned ready-made single-page, progressive and
+accordion exports and keeps them unavailable until a release includes them.
+
+The page uses `createMemoryStorage()` and `baseUrl: ''` so the SDK talks only to
+the fixture origin. The proxy rejects unknown API routes instead of forwarding
+them to Ticket Fairy. Restart the fixture process to reset its in-memory state.
+`GET /api/__fixture/status` returns only the synthetic quantity and completion
+counters; it does not return or store buyer details.
 
 The content security policy restricts subresources, fetch/XHR connections,
 frames and form targets to the fixture origin. It does not reliably prevent
@@ -206,7 +213,7 @@ and reload recovery with authoritative status before allowing payment.
 | Route or source | Current behavior |
 | --- | --- |
 | `/` and `src/pages/index.js` | Opens the explicitly configured event, as the original sample did. |
-| `/fixture/` | Local-only simulated free checkout; SDK/browser acceptance remains outstanding. |
+| `/fixture/` | Local-only simulated free checkout; its beta.28 Chromium free-order path passed the scoped agent journey described above. |
 | `/events/[slug]/?eventId=...` | Requires the configured ID and slug, then operator consent before SDK session creation. Payment remains disabled. |
 | `/billing/billing-info` and `/billing/checkout` | Explain that billing and payment moved into the embedded flow; 1.x carts cannot be resumed here. |
 | `/billing/checkout-complete` | A neutral notice; it cannot establish the state of a legacy order. |

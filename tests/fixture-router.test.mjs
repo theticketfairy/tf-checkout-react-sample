@@ -19,7 +19,9 @@ test('only the simulated free event, cart and order can complete', () => {
   assert.equal(review.body.data.attributes.order_details.total, '0')
   assert.equal(fixtureRoute('POST', '/api/v1/order/fixture-order/complete_free_registration', null, state).status, 200)
   assert.equal(state.completed, true)
-  assert.deepEqual(Object.keys(state).sort(), ['completed', 'orderCreated', 'quantity'])
+  assert.deepEqual(fixtureRoute('GET', '/api/__fixture/status', null, state).body.data.attributes, {
+    quantity: 1, orderCreated: true, completed: true, orderAttempts: 1, completions: 1,
+  })
 })
 
 test('rejects provider routes, real events, and order attempts before a cart', () => {
@@ -39,7 +41,7 @@ test('accepts only fixture buyer details and does not store them', () => {
   const bad = { data: { attributes: { ...order.data.attributes, email: 'someone@example.test' } } }
   assert.equal(fixtureRoute('POST', '/api/v1/on-checkout/', bad, state).status, 422)
   assert.equal(state.orderCreated, false)
-  assert.deepEqual(Object.keys(state).sort(), ['completed', 'orderCreated', 'quantity'])
+  assert.deepEqual(Object.keys(state).sort(), ['completed', 'completions', 'orderAttempts', 'orderCreated', 'quantity'])
 })
 
 test('handles the actual same-origin SDK email lookup and rejects unsupported methods', () => {

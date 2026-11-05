@@ -1,6 +1,36 @@
 # Development progress
 
-## 2026-11-04: SDK 2.x sample migration draft
+## 2026-11-05: local free-checkout verification
+
+The sample still pins `tf-checkout-react@2.0.0-beta.28`. On the draft based on
+`fd139ec`, Gatsby 5.16.1 built 11 pages with Node 24.19.0 and npm 11.17.0.
+Unused Gatsby image-processing plugins were removed. The diagnostic install
+used `--legacy-peer-deps` and a no-save `ajv@8` to compensate for omitted peers;
+it is not a clean or reproducible install, and no lockfile was generated.
+
+The loopback fixture now exposes only synthetic order counters for independent
+verification and strips upstream cache/CORS headers from the proxied site. Its
+18 Node contract tests pass. TesterArmy, using the ChatGPT subscription and
+`gpt-6-luna` at high effort, completed the fictional free EmbeddedCheckout in
+Chromium: runs `01a1adb5-fdb7-7fe5-9b21-a19741b22493` and
+`01a1adba-a8dd-7372-9579-ba6aae72b5aa` each passed one test. The second run
+used the final proxy-header helper. The fixture confirmed quantity 1, one
+simulated order attempt and one completion in each run.
+The central scenario is on local branch `codex/sdk-sample-fixture-e2e-20261105`;
+it and the sample changes were uncommitted during that run. The exact scenario
+SHA-256 was `8c22900f88352063f418d2e7f9fb3f86f6f6da4a58f1eb850e0d2f068b6c5645`.
+This is not evidence of real payment, ticket issuance, seating, account
+isolation, routed checkout, or the unreleased layouts.
+
+Open work remains: fix and qualify the SDK's React peer dependency graph; a
+separate strict metadata-only install also found a Gatsby 5.16.1 conflict
+between the TypeScript ESLint plugin versions it requests;
+generate and verify a genuine lockfile; qualify the new checkout layouts and
+their route, add-on, seat-hold and payment-recovery behavior; and restore the
+account, order and resale examples once buyer isolation is verified. The
+real-event and routed prototypes remain gated.
+
+## 2026-11-04: SDK 2.x sample migration draft (historical)
 
 The existing Gatsby routes and header/footer are being migrated to the
 shared-core React SDK. The public SDK is pinned to 2.0.0-beta.28; browser-side
@@ -10,8 +40,7 @@ Basic authorization and 1.x-only container imports are removed in the draft.
   an SDK session. Real-event checkout remains gated pending SDK recovery and
   authoritative payment status.
 - A loopback-only free-order fixture uses the real SDK and a fixed mock API.
-  The router's contract tests pass in an in-memory Node harness; no Gatsby build
-  or browser checkout has yet verified its complete wire flow.
+  At this checkpoint it had not yet been built or exercised in a browser.
 - The sample selector anticipates the SDK's proposed ready-made single-page,
   progressive and accordion layouts. Their exports are not in beta.28. A
   hard-disabled host-route prototype is present for review, but reusable routed
@@ -20,8 +49,8 @@ Basic authorization and 1.x-only container imports are removed in the draft.
   full-account identity boundary, order details and resale layouts are
   developed. They are pending compatibility work, not dropped features.
 - A minimal React 18/beta.28 dependency-resolution experiment found peer
-  warnings and a strict-peer failure. The Gatsby install, real lockfile and
-  full build remain outstanding. No dependency bypass has been used.
+  warnings and a strict-peer failure. At this checkpoint the Gatsby install,
+  real lockfile and full build remained outstanding.
 
 See [README](../README.md), [layouts](layouts.md) and
 [account and resale](account-and-resale.md) for precise integration and

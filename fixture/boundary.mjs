@@ -34,3 +34,15 @@ export function localGatsbyRedirect(value) {
       url.pathname + url.search + url.hash : null
   } catch { return null }
 }
+
+// The fixture supplies its own cache and origin policy. Do not let Gatsby's
+// headers weaken it or send its cookies through the local test origin.
+export function cleanGatsbyResponseHeaders(headers) {
+  const blocked = new Set([
+    'set-cookie', 'content-security-policy', 'cache-control',
+    'access-control-allow-origin', 'access-control-allow-headers',
+  ])
+  return Object.fromEntries(
+    Object.entries(headers).filter(([name]) => !blocked.has(name.toLowerCase()))
+  )
+}

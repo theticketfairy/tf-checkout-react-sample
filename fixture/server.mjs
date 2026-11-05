@@ -4,6 +4,7 @@ import { fixtureRoute, newFixtureState } from './router.mjs'
 import {
   FIXTURE_HOST as host, FIXTURE_PORT as port, FIXTURE_ORIGIN as origin,
   FIXTURE_CSP as csp, validFixtureRequest, isFixtureEndpoint, localGatsbyRedirect,
+  cleanGatsbyResponseHeaders,
 } from './boundary.mjs'
 
 const fixture = newFixtureState()
@@ -58,9 +59,9 @@ function proxyGatsby(req, res) {
       }
       response.headers.location = redirect
     }
-    delete response.headers['set-cookie']
-    delete response.headers['content-security-policy']
-    res.writeHead(response.statusCode || 502, { ...response.headers, ...headers })
+    res.writeHead(response.statusCode || 502, {
+      ...cleanGatsbyResponseHeaders(response.headers), ...headers,
+    })
     response.pipe(res)
   })
   upstream.on('error', () => {

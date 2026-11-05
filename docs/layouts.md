@@ -1,8 +1,8 @@
 # Ready-made checkout layouts
 
-The sample uses whole layouts exported by the SDK. It does not require
-integrators to assemble ticket selection, buyer details, waivers or payment
-sections themselves.
+The sample demonstrates complete layouts exported by the SDK. A host using
+`EmbeddedCheckout` does not have to assemble ticket selection, buyer details,
+waivers and payment sections itself.
 
 Beta.28 currently exports `EmbeddedCheckout` for a complete event checkout and
 `ResumedCheckout` for a cart already created in the same session. The
@@ -11,11 +11,58 @@ being prepared in an SDK draft; they are **not** in the published beta.28
 package. The local simulator detects whether each export exists and disables
 unavailable options.
 
+## Embed the checkout on an event page
+
+First configure the SDK once in the browser with your registered public client
+ID and chosen environment. Do not put a confidential client secret in browser
+code. Create one React Query client for the application. Then render the event's
+numeric ID as a string:
+
+```jsx
+import { useState } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { configureCheckout, EmbeddedCheckout } from 'tf-checkout-react'
+
+configureCheckout({
+  env: 'STAG',
+  clientId: 'YOUR_PUBLIC_CLIENT_ID',
+  clientSecret: '',
+  cookieAuth: true,
+})
+const queryClient = new QueryClient()
+
+export function EventCheckout({ eventId }) {
+  const [result, setResult] = useState(null)
+  return (
+    <QueryClientProvider client={queryClient}>
+      {result ? (
+        <p role="status">Check your order status before making another purchase.</p>
+      ) : (
+        <EmbeddedCheckout
+          eventId={String(eventId)}
+          confirmationMode="redirect"
+          onComplete={setResult}
+        />
+      )}
+    </QueryClientProvider>
+  )
+}
+```
+
+The host must connect the result to an authoritative order-status and recovery
+service; the message above is only a neutral placeholder. `onComplete` alone
+does not prove settlement or ticket issuance. See the README's
+[payment and return handling](../README.md#payment-and-return-handling).
+`EmbeddedCheckout` owns its checkout provider; supply the React Query provider,
+but do not add another checkout provider around it. In an SSR framework such as
+Gatsby, configure and mount it only in the browser. This sample's
+[`src/pages/fixture.jsx`](../src/pages/fixture.jsx) shows a working browser-only
+setup with a fictional free event and memory storage.
+
 No usage example is included for the unreleased variants. After a new SDK
 release includes them, update this sample's dependency and documentation
 together, then verify each layout's props, navigation and payment recovery
-against that exact release. A host supplies one `QueryClientProvider` and
-configures the SDK once; each ready-made layout owns its checkout provider.
+against that exact release.
 
 ## Original routes
 
