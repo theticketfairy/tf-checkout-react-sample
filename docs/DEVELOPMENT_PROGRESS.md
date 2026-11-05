@@ -16,11 +16,12 @@ Chromium: runs `01a1adb5-fdb7-7fe5-9b21-a19741b22493` and
 `01a1adba-a8dd-7372-9579-ba6aae72b5aa` each passed one test. The second run
 used the final proxy-header helper. The fixture confirmed quantity 1, one
 simulated order attempt and one completion in each run.
+The sample and central scenario changes were uncommitted during those first two runs.
 After the sample and test changes were committed locally, run
 `01a1adbd-eecd-719c-9277-1b96111b6469` also passed 1/1 against sample commit
 `668274f` and central test commit `02696dc7d`.
-The central scenario is on local branch `codex/sdk-sample-fixture-e2e-20261105`;
-it and the sample changes were uncommitted during that run. The exact scenario
+The central scenario is on local branch `codex/sdk-sample-fixture-e2e-20261105`.
+The exact scenario
 SHA-256 was `8c22900f88352063f418d2e7f9fb3f86f6f6da4a58f1eb850e0d2f068b6c5645`.
 This is not evidence of real payment, ticket issuance, seating, account
 isolation, routed checkout, or the unreleased layouts.
