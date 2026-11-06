@@ -5,6 +5,11 @@ shared-core `tf-checkout-react@2.0.0-beta.28`. It demonstrates public browser
 configuration, an operator-confirmed test event, the current `EmbeddedCheckout`
 wiring, and the route changes needed for a 2.x integration.
 
+For a copy-and-paste checkout without a React integration, see the separate
+[website embed guide](https://www.ticketfairy.com/guides/sell-tickets-on-your-own-website).
+The website embed and this SDK sample have different setup and deployment
+requirements.
+
 **Real-event payment is deliberately disabled in this draft.** The localhost
 fixture can render a simulated free checkout; it cannot charge or issue real
 tickets. Beta.28 can
