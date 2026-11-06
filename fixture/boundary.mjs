@@ -11,6 +11,7 @@ export const FIXTURE_CSP = [
   "font-src 'self' data:",
   "media-src 'self'",
   "frame-src 'none'",
+  "worker-src 'none'",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'self'",
@@ -30,8 +31,11 @@ export function isFixtureEndpoint(pathname) {
 export function localGatsbyRedirect(value) {
   try {
     const url = new URL(value, 'http://127.0.0.1:3002')
-    return url.origin === 'http://127.0.0.1:3002' ?
-      url.pathname + url.search + url.hash : null
+    if (url.origin !== 'http://127.0.0.1:3002') return null
+    const target = url.pathname + url.search + url.hash
+    if (target.startsWith('//') || new URL(target, FIXTURE_ORIGIN).origin !== FIXTURE_ORIGIN)
+      return null
+    return target
   } catch { return null }
 }
 

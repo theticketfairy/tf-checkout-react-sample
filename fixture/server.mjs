@@ -1,13 +1,16 @@
 // Loopback-only simulator and Gatsby development proxy. No upstream API proxy.
 import http from 'node:http'
-import { fixtureRoute, newFixtureState } from './router.mjs'
+import { fixtureRoute, newFixtureState, observeOrderAttempt } from './router.mjs'
 import {
   FIXTURE_HOST as host, FIXTURE_PORT as port, FIXTURE_ORIGIN as origin,
   FIXTURE_CSP as csp, validFixtureRequest, isFixtureEndpoint, localGatsbyRedirect,
   cleanGatsbyResponseHeaders,
 } from './boundary.mjs'
 
-const fixture = newFixtureState({ withAddOn: process.env.TF_SAMPLE_FIXTURE_ADDON === '1' })
+const fixture = newFixtureState({
+  withAddOn: process.env.TF_SAMPLE_FIXTURE_ADDON === '1',
+  withConsentCheck: process.env.TF_SAMPLE_FIXTURE_CONSENT === '1',
+})
 const holdAddOn = process.env.TF_SAMPLE_FIXTURE_HOLD_ADDON === '1'
 let releaseHeldAddOn = null
 
@@ -100,6 +103,9 @@ const server = http.createServer(async (req, res) => {
   }
   const isFixture = isFixtureEndpoint(url.pathname)
   if (!isFixture) { proxyGatsby(req, res); return }
+  const observedAttempt = req.method === 'POST' &&
+    url.pathname.replace(/\/+$/, '') === '/api/v1/on-checkout'
+    ? observeOrderAttempt(fixture) : undefined
   try {
     if (req.method === 'POST' && url.pathname === '/api/__fixture/release-add-on') {
       if (!holdAddOn || !releaseHeldAddOn) {
@@ -111,7 +117,7 @@ const server = http.createServer(async (req, res) => {
       return
     }
     const body = req.method === 'POST' ? await readBody(req) : null
-    const result = fixtureRoute(req.method || '', url.pathname, body, fixture)
+    const result = fixtureRoute(req.method || '', url.pathname, body, fixture, observedAttempt)
     if (!result) { reply(res, 404, { error: true, message: 'Unknown fixture route.' }); return }
     if (result.delayMs && holdAddOn) {
       if (!await waitForAddOnRelease()) {

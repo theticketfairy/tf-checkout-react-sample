@@ -5,18 +5,28 @@ const reject = (status, message) => ({ status, body: { error: true, message } })
 const pathWithoutTrailingSlash = (path) => path.replace(/\/+$/, '') || '/'
 const ticketId = 'fixture-free-ticket'
 
-export function newFixtureState({ withAddOn = false } = {}) {
+export function newFixtureState({ withAddOn = false, withConsentCheck = false } = {}) {
   const state = { quantity: 0, orderCreated: false, completed: false, orderAttempts: 0, completions: 0 }
   if (withAddOn) Object.assign(state, {
     addOnEnabled: true, addOnQuantity: 0, addOnPending: false,
     orderAddOnQuantity: null, earlyOrderAttempts: 0,
   })
+  if (withConsentCheck) state.consentCheckEnabled = true
   return state
+}
+
+// The HTTP server calls this on receipt, before waiting for a request body.
+// Direct fixture tests use the same observation inside fixtureRoute.
+export function observeOrderAttempt(state) {
+  state.orderAttempts += 1
+  const pendingAtEntry = Boolean(state.addOnEnabled && state.addOnPending)
+  if (pendingAtEntry) state.earlyOrderAttempts += 1
+  return { pendingAtEntry }
 }
 
 // Body data is inspected only to reject non-fixture buyer details; it is never
 // logged, returned or stored. Production and provider routes are never proxied.
-export function fixtureRoute(method, rawPath, body, state) {
+export function fixtureRoute(method, rawPath, body, state, observedAttempt) {
   const path = pathWithoutTrailingSlash(rawPath)
   // With baseUrl: '', beta.28's Axios transport resolves this root-looking URL
   // under /api; retain the direct spelling too for an explicit host proxy.
@@ -132,6 +142,7 @@ export function fixtureRoute(method, rawPath, body, state) {
     return { status: 200, body: { data: {} } }
   }
   if (method === 'POST' && path === '/api/v1/on-checkout') {
+    const { pendingAtEntry } = observedAttempt ?? observeOrderAttempt(state)
     const a = body?.data?.attributes
     if (!state.quantity || !a || a.first_name !== 'Demo' || a.last_name !== 'Buyer' ||
       a.email !== 'demo@example.test' || a.confirm_email !== 'demo@example.test' ||
@@ -148,17 +159,17 @@ export function fixtureRoute(method, rawPath, body, state) {
       if (![0, 1].includes(orderQuantity)) {
         return reject(422, 'Choose at most one simulated add-on.')
       }
-      if (state.addOnPending || orderQuantity !== state.addOnQuantity) {
-        state.earlyOrderAttempts += 1
+      if (pendingAtEntry || state.addOnPending || orderQuantity !== state.addOnQuantity) {
+        if (!pendingAtEntry) state.earlyOrderAttempts += 1
         return reject(409, 'The simulated add-on must be saved before ordering.')
       }
       state.orderAddOnQuantity = orderQuantity
     }
     // Record only the synthetic boolean, never buyer fields. This is an oracle
     // for checking privacy acknowledgement does not silently opt in marketing.
-    state.orderTtfOptIn = typeof a.ttf_opt_in === 'boolean' ? a.ttf_opt_in : null
+    if (state.consentCheckEnabled)
+      state.orderTtfOptIn = typeof a.ttf_opt_in === 'boolean' ? a.ttf_opt_in : null
     state.orderCreated = true
-    state.orderAttempts += 1
     return ok({ hash: 'fixture-order', total: '0', pay_now: '0', status: 'pending' })
   }
   if (method === 'GET' && path === '/api/v1/order/fixture-order/review') {

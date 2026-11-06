@@ -24,8 +24,11 @@ test('allows only local Gatsby redirects and defines a same-origin content polic
   assert.equal(localGatsbyRedirect('http://127.0.0.1:3002/fixture/?x=1'), '/fixture/?x=1')
   assert.equal(localGatsbyRedirect('https://example.test/'), null)
   assert.equal(localGatsbyRedirect('//example.test/'), null)
+  for (const path of ['//pay.example.test/charge', '///pay.example.test/charge', '/\\pay.example.test/charge'])
+    assert.equal(localGatsbyRedirect('http://127.0.0.1:3002' + path), null)
   assert.match(FIXTURE_CSP, /connect-src 'self'/)
   assert.match(FIXTURE_CSP, /frame-src 'none'/)
+  assert.match(FIXTURE_CSP, /worker-src 'none'/)
   assert.match(FIXTURE_CSP, /form-action 'self'/)
 })
 

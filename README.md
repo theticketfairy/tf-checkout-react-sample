@@ -72,7 +72,7 @@ variables for `npm run build`. Restart or rebuild after changing variables.
 
 Run `npm run test:contracts` for the configuration, guard and fixture-router
 contracts, and `npm run build` after dependency resolution. On 5 November 2026,
-all 22 contract tests passed. A diagnostic installation using a peer-dependency
+all 24 contract tests passed. A diagnostic installation using a peer-dependency
 bypass and a separately installed `ajv@8` built the sample with Gatsby 5.16.1,
 Node 24.19.0 and npm 11.17.0. That diagnostic installation is not a supported
 clean install and did not produce a lockfile. Resolve the peer conflict before
@@ -110,8 +110,9 @@ fictional add-on save is pending, the local test harness can release it with
 This control exists only on the loopback fixture server.
 
 When testing an SDK candidate that exposes the new layouts, the fixture can
-also require a simulated privacy acknowledgement. Its order counter records
-the submitted Ticket Fairy marketing boolean separately. A local agent-driven
+also require a simulated privacy acknowledgement. Restart the fixture with
+`TF_SAMPLE_FIXTURE_CONSENT=1 npm run fixture` to record the submitted Ticket
+Fairy marketing boolean separately. A local agent-driven
 run verified that accepting privacy alone left that boolean false. This is a
 client-side check, not a durable server-side record of privacy consent.
 
@@ -127,8 +128,10 @@ The page uses `createMemoryStorage()` and `baseUrl: ''` so the SDK talks only to
 the fixture origin. The proxy rejects unknown API routes instead of forwarding
 them to Ticket Fairy. Restart the fixture process to reset its in-memory state.
 `GET /api/__fixture/status` returns synthetic quantity and completion counters
-and, after a simulated order, its marketing boolean; it does not return or
-store buyer details.
+and, in the optional consent mode after a simulated order, its marketing boolean;
+it does not return or store buyer details. Valid fixture-origin order requests
+are counted on receipt, before parsing or validation, including requests the
+fixture subsequently rejects.
 
 The content security policy restricts subresources, fetch/XHR connections,
 frames and form targets to the fixture origin. It does not reliably prevent

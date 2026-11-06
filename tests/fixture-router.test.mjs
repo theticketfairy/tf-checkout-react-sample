@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { fixtureRoute, newFixtureState } from '../fixture/router.mjs'
+import { fixtureRoute, newFixtureState, observeOrderAttempt } from '../fixture/router.mjs'
 
 const order = { data: { attributes: {
   first_name: 'Demo', last_name: 'Buyer', email: 'demo@example.test',
@@ -20,13 +20,13 @@ test('only the simulated free event, cart and order can complete', () => {
   assert.equal(fixtureRoute('POST', '/api/v1/order/fixture-order/complete_free_registration', null, state).status, 200)
   assert.equal(state.completed, true)
   assert.deepEqual(fixtureRoute('GET', '/api/__fixture/status', null, state).body.data.attributes, {
-    quantity: 1, orderCreated: true, completed: true, orderAttempts: 1, completions: 1, orderTtfOptIn: null,
+    quantity: 1, orderCreated: true, completed: true, orderAttempts: 1, completions: 1,
   })
 })
 
 test('records only the fictional order marketing flag for consent checks', () => {
   for (const flag of [true, false]) {
-    const state = newFixtureState()
+    const state = newFixtureState({ withConsentCheck: true })
     fixtureRoute('POST', '/api/v1/event/1/add-to-cart/', cart, state)
     const body = { data: { attributes: { ...order.data.attributes, ttf_opt_in: flag } } }
     assert.equal(fixtureRoute('POST', '/api/v1/on-checkout/', body, state).status, 200)
@@ -93,7 +93,7 @@ test('the add-on fixture rejects unknown and malformed selections', () => {
     const purchase = { data: { attributes: { ...order.data.attributes, add_ons } } }
     assert.equal(fixtureRoute('POST', '/api/v1/on-checkout', purchase, state).status, 422)
   }
-  assert.equal(state.orderAttempts, 0)
+  assert.equal(state.orderAttempts, 4)
 })
 
 test('a timed-out simulated add-on save leaves its previous selection unchanged', () => {
@@ -105,4 +105,30 @@ test('a timed-out simulated add-on save leaves its previous selection unchanged'
   save.cancel()
   assert.equal(state.addOnPending, false)
   assert.equal(state.addOnQuantity, 0)
+})
+
+test('counts an invalid-buyer order request while an add-on save is pending', () => {
+  const state = newFixtureState({ withAddOn: true })
+  fixtureRoute('POST', '/api/v1/event/1/add-to-cart/', cart, state)
+  fixtureRoute('POST', '/api/v1/checkout', {
+    data: { attributes: { add_ons: { 901: 1 } } },
+  }, state)
+  const bad = { data: { attributes: { ...order.data.attributes, email: 'invalid@example.test' } } }
+  assert.equal(fixtureRoute('POST', '/api/v1/on-checkout', bad, state).status, 422)
+  assert.equal(state.orderAttempts, 1)
+  assert.equal(state.earlyOrderAttempts, 1)
+  assert.equal(state.orderCreated, false)
+  assert.equal(JSON.stringify(state).includes('invalid@example.test'), false)
+})
+
+test('observes a request before body parsing and does not count it twice', () => {
+  const state = newFixtureState({ withAddOn: true })
+  state.addOnPending = true
+  const observed = observeOrderAttempt(state)
+  assert.equal(state.orderAttempts, 1)
+  assert.equal(state.earlyOrderAttempts, 1)
+  state.addOnPending = false
+  fixtureRoute('POST', '/api/v1/on-checkout', order, state, observed)
+  assert.equal(state.orderAttempts, 1)
+  assert.equal(state.earlyOrderAttempts, 1)
 })
