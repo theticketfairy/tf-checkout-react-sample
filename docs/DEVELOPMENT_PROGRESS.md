@@ -4,9 +4,12 @@
 
 The loopback fixture can opt into a fictional free add-on with a delayed save.
 It records the saved quantity, the order quantity and any order attempted while
-the save was pending. The 20 local contract tests pass. An initial Luna/high
-journey completed one simulated order with the add-on; rerun it against the
-committed fixture before treating the result as source-bound evidence.
+the save was pending. The 20 local contract tests pass. Luna/high run
+`01a1ae9c-8c73-70dc-bd77-8439625a1a39` completed one simulated order with the
+add-on against fixture commit `85206ea` and central test commit `53c1caf64`.
+The Gatsby UI source was sample commit `6d4b5e8`; the local React SDK archive
+was built from shared-libraries commit `9d0ff4a`. This is not provider,
+inventory, real-price or ticket-issuance acceptance.
 
 ## 2026-11-05: local free-checkout verification
 
