@@ -5,8 +5,13 @@ const reject = (status, message) => ({ status, body: { error: true, message } })
 const pathWithoutTrailingSlash = (path) => path.replace(/\/+$/, '') || '/'
 const ticketId = 'fixture-free-ticket'
 
-export function newFixtureState() {
-  return { quantity: 0, orderCreated: false, completed: false, orderAttempts: 0, completions: 0 }
+export function newFixtureState({ withAddOn = false } = {}) {
+  const state = { quantity: 0, orderCreated: false, completed: false, orderAttempts: 0, completions: 0 }
+  if (withAddOn) Object.assign(state, {
+    addOnEnabled: true, addOnQuantity: 0, addOnPending: false,
+    orderAddOnQuantity: null, earlyOrderAttempts: 0,
+  })
+  return state
 }
 
 // Body data is inspected only to reject non-fixture buyer details; it is never
@@ -76,7 +81,7 @@ export function fixtureRoute(method, rawPath, body, state) {
   }
   if (method === 'POST' && path === '/api/v1/checkout') {
     if (!state.quantity) return reject(409, 'No simulated cart exists.')
-    return ok({
+    const response = ok({
       cart_price_breakdown: {
         total: 0, total_add_ons: 0, currency: { currency: 'USD', symbol: '$' },
         tickets_price_breakdown: [{
@@ -85,10 +90,38 @@ export function fixtureRoute(method, rawPath, body, state) {
         }],
       },
     })
+    if (!state.addOnEnabled) return response
+    const addOns = body?.data?.attributes?.add_ons ?? {}
+    if (typeof addOns !== 'object' || Array.isArray(addOns)) {
+      return reject(422, 'Choose at most one simulated add-on.')
+    }
+    const ids = Object.keys(addOns)
+    const quantity = Number(addOns['901'] ?? 0)
+    if (ids.some((id) => id !== '901') || ![0, 1].includes(quantity)) {
+      return reject(422, 'Choose at most one simulated add-on.')
+    }
+    if (state.addOnPending) return reject(409, 'The simulated add-on is still saving.')
+    if (quantity === state.addOnQuantity) return response
+    state.addOnPending = true
+    return {
+      ...response,
+      delayMs: 1200,
+      complete: () => {
+        state.addOnQuantity = quantity
+        state.addOnPending = false
+      },
+    }
   }
   if (method === 'GET' && path === '/api/v1/checkout-configs') return ok({ names_required: false, free_ticket: true, hide_phone_field: true })
   if (method === 'GET' && path === '/api/v1/event/1/custom_fields') return ok([])
-  if (method === 'GET' && path === '/api/v1/event/1/add-ons') return ok({ add_ons: [] })
+  if (method === 'GET' && path === '/api/v1/event/1/add-ons') return ok({
+    add_ons: state.addOnEnabled ? [{
+      id: '901', attributes: {
+        id: '901', name: 'Souvenir pin', price: 0, currency: 'USD',
+        active: true, stock: null, maxQuantity: 1,
+      },
+    }] : [],
+  })
   if (method === 'GET' && path === '/api/v1/event/1/conditions') return ok([])
   if (method === 'GET' && path === '/api/v1/event/1/waiver') return ok({ waiver: null })
   if (method === 'GET' && path === '/api/countries/list') {
@@ -103,6 +136,22 @@ export function fixtureRoute(method, rawPath, body, state) {
       a.email !== 'demo@example.test' || a.confirm_email !== 'demo@example.test' ||
       a.phone || a.street_address || a.city || a.zip) {
       return reject(422, 'Use only the displayed fictional buyer details and no address or phone.')
+    }
+    if (state.addOnEnabled) {
+      const orderAddOns = a.add_ons ?? {}
+      if (typeof orderAddOns !== 'object' || Array.isArray(orderAddOns) ||
+          Object.keys(orderAddOns).some((id) => id !== '901')) {
+        return reject(422, 'Choose at most one simulated add-on.')
+      }
+      const orderQuantity = Number(orderAddOns['901'] ?? 0)
+      if (![0, 1].includes(orderQuantity)) {
+        return reject(422, 'Choose at most one simulated add-on.')
+      }
+      if (state.addOnPending || orderQuantity !== state.addOnQuantity) {
+        state.earlyOrderAttempts += 1
+        return reject(409, 'The simulated add-on must be saved before ordering.')
+      }
+      state.orderAddOnQuantity = orderQuantity
     }
     state.orderCreated = true
     state.orderAttempts += 1

@@ -96,6 +96,13 @@ the same fixture origin with in-memory session storage. It presents a fictional
 zero-total event and accepts only **Demo Buyer** and **demo@example.test** for
 the simulated order; do not enter real buyer, address, phone or card data.
 
+To include a fictional free add-on and a delayed save in the fixture, stop the
+proxy and restart it with `TF_SAMPLE_FIXTURE_ADDON=1 npm run fixture`. The
+fixture records whether the selected add-on reached the simulated order and
+rejects an order attempted before the save completes. Restart the proxy to
+clear its in-memory state. This is a UI and integration exercise, not evidence
+of real inventory, pricing, payment or ticket issuance.
+
 The fixture uses the actual published beta.28 `EmbeddedCheckout`. A TesterArmy
 GPT-6 Luna/high Chromium journey completed one free order on 5 November 2026;
 the fixture's independent counters recorded one order and one completion. This

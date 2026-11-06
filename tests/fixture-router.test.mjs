@@ -52,3 +52,35 @@ test('handles the actual same-origin SDK email lookup and rejects unsupported me
   assert.equal(fixtureRoute('GET', '/api/ajax/contact-email/', null, state).status, 404)
   assert.equal(fixtureRoute('POST', '/ajax/contact-email/', null, state).status, 200)
 })
+
+test('the optional fixture add-on must be saved before it reaches the order', () => {
+  const state = newFixtureState({ withAddOn: true })
+  fixtureRoute('POST', '/api/v1/event/1/add-to-cart/', cart, state)
+  const catalog = fixtureRoute('GET', '/api/v1/event/1/add-ons', null, state)
+  assert.equal(catalog.body.data.attributes.add_ons[0].attributes.name, 'Souvenir pin')
+  const save = fixtureRoute('POST', '/api/v1/checkout', {
+    data: { attributes: { event_id: '1', add_ons: { 901: 1 } } },
+  }, state)
+  assert.equal(state.addOnPending, true)
+  const orderWithAddOn = {
+    data: { attributes: { ...order.data.attributes, add_ons: { 901: 1 } } },
+  }
+  assert.equal(fixtureRoute('POST', '/api/v1/on-checkout', orderWithAddOn, state).status, 409)
+  save.complete()
+  assert.equal(state.addOnPending, false)
+  assert.equal(fixtureRoute('POST', '/api/v1/on-checkout', orderWithAddOn, state).status, 200)
+  assert.equal(state.orderAddOnQuantity, 1)
+  assert.equal(state.earlyOrderAttempts, 1)
+})
+
+test('the add-on fixture rejects unknown and malformed selections', () => {
+  const state = newFixtureState({ withAddOn: true })
+  fixtureRoute('POST', '/api/v1/event/1/add-to-cart/', cart, state)
+  for (const add_ons of [{ 999: 1 }, { 901: 2 }, ['901'], '901']) {
+    const body = { data: { attributes: { add_ons } } }
+    assert.equal(fixtureRoute('POST', '/api/v1/checkout', body, state).status, 422)
+    const purchase = { data: { attributes: { ...order.data.attributes, add_ons } } }
+    assert.equal(fixtureRoute('POST', '/api/v1/on-checkout', purchase, state).status, 422)
+  }
+  assert.equal(state.orderAttempts, 0)
+})

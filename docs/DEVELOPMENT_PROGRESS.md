@@ -1,5 +1,13 @@
 # Development progress
 
+## 2026-11-05: add-on fixture in progress
+
+The loopback fixture can opt into a fictional free add-on with a delayed save.
+It records the saved quantity, the order quantity and any order attempted while
+the save was pending. The 20 local contract tests pass. An initial Luna/high
+journey completed one simulated order with the add-on; rerun it against the
+committed fixture before treating the result as source-bound evidence.
+
 ## 2026-11-05: local free-checkout verification
 
 The sample still pins `tf-checkout-react@2.0.0-beta.28`. On the draft based on

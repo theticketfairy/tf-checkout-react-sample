@@ -7,7 +7,7 @@ import {
   cleanGatsbyResponseHeaders,
 } from './boundary.mjs'
 
-const fixture = newFixtureState()
+const fixture = newFixtureState({ withAddOn: process.env.TF_SAMPLE_FIXTURE_ADDON === '1' })
 
 const headers = {
   'Content-Security-Policy': csp,
@@ -88,6 +88,8 @@ const server = http.createServer(async (req, res) => {
     const body = req.method === 'POST' ? await readBody(req) : null
     const result = fixtureRoute(req.method || '', url.pathname, body, fixture)
     if (!result) { reply(res, 404, { error: true, message: 'Unknown fixture route.' }); return }
+    if (result.delayMs) await new Promise((resolve) => setTimeout(resolve, result.delayMs))
+    result.complete?.()
     reply(res, result.status, result.body)
   } catch {
     if (!res.headersSent && !res.destroyed) reply(res, 400, { error: true, message: 'Invalid fixture request.' })
