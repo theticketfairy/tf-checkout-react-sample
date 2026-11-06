@@ -76,8 +76,8 @@ Open `http://localhost:3002/`. Gatsby reads `.env.development` for
 variables for `npm run build`. Restart or rebuild after changing variables.
 
 Run `npm run test:contracts` for the configuration, guard and fixture-router
-contracts, and `npm run build` after dependency resolution. On 5 November 2026,
-all 24 contract tests passed. A diagnostic installation using a peer-dependency
+contracts, and `npm run build` after dependency resolution. On 6 November 2026,
+all 25 contract tests passed. A diagnostic installation using a peer-dependency
 bypass and a separately installed `ajv@8` built the sample with Gatsby 5.16.1,
 Node 24.19.0 and npm 11.17.0. That diagnostic installation is not a supported
 clean install and did not produce a lockfile. Resolve the peer conflict before
