@@ -11,6 +11,7 @@ const fixture = newFixtureState({
   withAddOn: process.env.TF_SAMPLE_FIXTURE_ADDON === '1',
   withConsentCheck: process.env.TF_SAMPLE_FIXTURE_CONSENT === '1',
   withHolderCheck: process.env.TF_SAMPLE_FIXTURE_HOLDERS === '1',
+  withOwnerCheck: process.env.TF_SAMPLE_FIXTURE_OWNER === '1',
 })
 const holdAddOn = process.env.TF_SAMPLE_FIXTURE_HOLD_ADDON === '1'
 let releaseHeldAddOn = null

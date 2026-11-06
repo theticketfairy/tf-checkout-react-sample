@@ -77,7 +77,7 @@ variables for `npm run build`. Restart or rebuild after changing variables.
 
 Run `npm run test:contracts` for the configuration, guard and fixture-router
 contracts, and `npm run build` after dependency resolution. On 6 November 2026,
-all 25 contract tests passed. A diagnostic installation using a peer-dependency
+all 26 contract tests passed. A diagnostic installation using a peer-dependency
 bypass and a separately installed `ajv@8` built the sample with Gatsby 5.16.1,
 Node 24.19.0 and npm 11.17.0. That diagnostic installation is not a supported
 clean install and did not produce a lockfile. Resolve the peer conflict before
@@ -120,6 +120,12 @@ with `TF_SAMPLE_FIXTURE_HOLDERS=1 npm run fixture` and open
 the page. The fixture accepts the completed exercise only when the first holder
 matches the updated fictional buyer, and records a boolean rather than the
 holder's details. This is a local UI contract, not ticket-issuance acceptance.
+
+To exercise a session change during Edit, restart the proxy with
+`TF_SAMPLE_FIXTURE_OWNER=1 npm run fixture` and open
+`http://127.0.0.1:4102/fixture/?owners=1`. Its buttons change only fictional
+in-memory guest values. This exercise does not simulate a full account login,
+browser-managed cookie or cross-device session.
 
 When testing an SDK candidate that exposes the new layouts, the fixture can
 also require a simulated privacy acknowledgement. Restart the fixture with

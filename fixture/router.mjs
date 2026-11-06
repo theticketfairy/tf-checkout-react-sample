@@ -5,14 +5,16 @@ const reject = (status, message) => ({ status, body: { error: true, message } })
 const pathWithoutTrailingSlash = (path) => path.replace(/\/+$/, '') || '/'
 const ticketId = 'fixture-free-ticket'
 
-export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false } = {}) {
+export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false } = {}) {
   const state = { quantity: 0, orderCreated: false, completed: false, orderAttempts: 0, completions: 0 }
   if (withAddOn) Object.assign(state, {
     addOnEnabled: true, addOnQuantity: 0, addOnPending: false,
     orderAddOnQuantity: null, earlyOrderAttempts: 0,
   })
   if (withConsentCheck) state.consentCheckEnabled = true
-  if (withHolderCheck) Object.assign(state, { holderCheckEnabled: true, cartReservations: 0, holderMatchesUpdatedBuyer: null })
+  if (withHolderCheck || withOwnerCheck) state.cartReservations = 0
+  if (withHolderCheck) Object.assign(state, { holderCheckEnabled: true, holderMatchesUpdatedBuyer: null })
+  if (withOwnerCheck) state.ownerCheckEnabled = true
   return state
 }
 
@@ -82,7 +84,7 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt) {
       return reject(422, 'Choose one to four simulated tickets.')
     }
     state.quantity = qty
-    if (state.holderCheckEnabled) state.cartReservations += 1
+    if (state.holderCheckEnabled || state.ownerCheckEnabled) state.cartReservations += 1
     state.orderCreated = false
     state.completed = false
     return ok({ names_required: Boolean(state.holderCheckEnabled) })

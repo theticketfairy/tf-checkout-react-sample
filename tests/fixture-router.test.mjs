@@ -54,6 +54,16 @@ test('the holder exercise accepts only the updated fictional buyer as holder', (
   assert.equal(JSON.stringify(state).includes('demo@example.test'), false)
 })
 
+test('the session exercise counts reservations without storing buyer information', () => {
+  const state = newFixtureState({ withOwnerCheck: true })
+  fixtureRoute('POST', '/api/v1/event/1/add-to-cart/', cart, state)
+  fixtureRoute('POST', '/api/v1/event/1/add-to-cart/', cart, state)
+  assert.equal(state.cartReservations, 2)
+  assert.equal(state.ownerCheckEnabled, true)
+  assert.equal(state.orderAttempts, 0)
+  assert.equal(JSON.stringify(state).includes('demo@example.test'), false)
+})
+
 test('rejects provider routes, real events, and order attempts before a cart', () => {
   const state = newFixtureState()
   for (const [method, path] of [

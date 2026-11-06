@@ -11,6 +11,8 @@ export default function FixturePage() {
   const [layout, setLayout] = useState('embedded')
   const [requirePrivacy, setRequirePrivacy] = useState(false)
   const [holderExercise, setHolderExercise] = useState(false)
+  const [ownerExercise, setOwnerExercise] = useState(false)
+  const [fixtureOwner, setFixtureOwner] = useState('A')
   const [started, setStarted] = useState(false)
 
   useEffect(() => {
@@ -20,22 +22,25 @@ export default function FixturePage() {
       return () => { active = false }
     }
     setHolderExercise(new URLSearchParams(window.location.search).get('holders') === '1')
+    setOwnerExercise(new URLSearchParams(window.location.search).get('owners') === '1')
     Promise.all([import('tf-checkout-react'), import('@tanstack/react-query')])
       .then(([sdk, query]) => {
         if (!active) return
         if (sdk.isConfigured()) throw new Error('Reload the fixture to start with a fresh SDK session.')
+        const storage = sdk.createMemoryStorage()
         sdk.configureCheckout({
           baseUrl: '',
           clientId: 'fixture',
           clientSecret: '',
           cookieAuth: false,
           withCredentials: false,
-          storage: sdk.createMemoryStorage(),
+          storage,
         })
         setRuntime({
           sdk,
           Provider: query.QueryClientProvider,
           client: new query.QueryClient({ defaultOptions: { queries: { retry: false } } }),
+          storage,
         })
       })
       .catch(() => { if (active) setError('The SDK could not be loaded. Reload to start a fresh fixture session.') })
@@ -93,6 +98,14 @@ export default function FixturePage() {
     <p>This is a fictional free event. The local server cannot create a real order or connect to a payment provider.</p>
     <p>Use only <strong>Demo Buyer</strong> and <strong>demo@example.test</strong>; do not enter a phone number, address, real personal information or card details.</p>
     {holderExercise && <p>For this holder exercise, start with Demo Buyer, then change the buyer's first name to Sample after editing the ticket selection.</p>}
+    {ownerExercise && runtime && <section aria-label="Fixture session controls">
+      <p>Fictional session {fixtureOwner} is selected.</p>
+      <button type="button" onClick={() => {
+        const next = fixtureOwner === 'A' ? 'B' : 'A'
+        runtime.storage.setItem('tf_auth_guest_token', 'fixture-guest-session-' + next)
+        setFixtureOwner(next)
+      }}>Switch fictional session</button>
+    </section>}
     {checkout}
   </main>
 }
