@@ -156,6 +156,21 @@ proxy to a real Ticket Fairy or payment service.
 | `GATSBY_TTF_TEST_EVENT_SLUG` | Its canonical slug, not a full URL. |
 | `GATSBY_TTF_TEST_PAYMENT_ACKNOWLEDGEMENT` | `I_VERIFIED_TEST_PAYMENTS` only after the operator verifies the event and merchant test configuration. |
 
+### Migrating configuration from the original sample
+
+The new settings use different names and meanings; an old `.env` file is not
+a drop-in configuration. Use a registered **public** SDK client ID for
+`GATSBY_TTF_PUBLIC_CLIENT_ID`; an old `GATSBY_TTF_CLIENT_ID` is suitable only
+if your integration contact confirms it is a public client for this host.
+Choose `GATSBY_TTF_ENV` for the approved environment rather than copying the
+old `GATSBY_TTF_PUBLIC_API_BASE`. Set the event ID and event slug explicitly;
+the old brand slug is not an event slug. The old source-origin and Stripe key
+settings are not used by this sample. Verify wallet and payment setup for the
+actual event with your integration contact.
+
+The old client-secret and access settings must not be carried into browser
+configuration. This sample does not use them.
+
 The acknowledgement is a reminder, not proof of provider configuration.
 Checkout remains disabled even when it is set. Never enter real card data while
 testing.
