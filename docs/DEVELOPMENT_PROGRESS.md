@@ -1,5 +1,16 @@
 # Development progress
 
+## 2026-11-06 UTC: separate Vite experiment
+
+An isolated Vite experiment retained the sample's route paths and passed a
+fictional checkout and route-notice journey using an unpublished SDK archive.
+It also installed a candidate dependency graph with strict peers. Independent
+review found that replacing Gatsby would not preserve the original sample's
+framework and deployment contract, and the route checks did not restore the
+disabled account, resale or real checkout flows. The experiment remains on its
+own local branch; the Gatsby sample continues here. A qualified SDK release,
+working original workflows and a reproducible lockfile are still required.
+
 ## 2026-11-06 UTC: stronger fixture verification
 
 The fixture now counts order requests before validation, including rejected
