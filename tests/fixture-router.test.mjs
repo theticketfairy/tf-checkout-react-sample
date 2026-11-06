@@ -39,6 +39,7 @@ test('the holder exercise accepts only the updated fictional buyer as holder', (
   const state = newFixtureState({ withHolderCheck: true })
   const reserved = fixtureRoute('POST', '/api/v1/event/1/add-to-cart/', cart, state)
   assert.equal(reserved.body.data.attributes.names_required, true)
+  assert.equal(state.cartReservations, 1)
   assert.equal(fixtureRoute('GET', '/api/v1/checkout-configs', null, state).body.data.attributes.names_required, true)
   const attributes = {
     ...order.data.attributes,

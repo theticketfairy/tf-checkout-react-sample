@@ -12,7 +12,7 @@ export function newFixtureState({ withAddOn = false, withConsentCheck = false, w
     orderAddOnQuantity: null, earlyOrderAttempts: 0,
   })
   if (withConsentCheck) state.consentCheckEnabled = true
-  if (withHolderCheck) Object.assign(state, { holderCheckEnabled: true, holderMatchesUpdatedBuyer: null })
+  if (withHolderCheck) Object.assign(state, { holderCheckEnabled: true, cartReservations: 0, holderMatchesUpdatedBuyer: null })
   return state
 }
 
@@ -82,6 +82,7 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt) {
       return reject(422, 'Choose one to four simulated tickets.')
     }
     state.quantity = qty
+    if (state.holderCheckEnabled) state.cartReservations += 1
     state.orderCreated = false
     state.completed = false
     return ok({ names_required: Boolean(state.holderCheckEnabled) })
