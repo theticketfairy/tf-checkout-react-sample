@@ -1,5 +1,22 @@
 # Development progress
 
+## 2026-11-06 UTC: stronger fixture verification
+
+The fixture now counts order requests before validation, including rejected
+requests, and the central browser test admits only the loopback fixture origin.
+The 24 local fixture and configuration contracts passed. Luna/high run
+`01a1aee1-e9ff-7199-bf24-7a6c8a240fb2` passed the published beta.28 embedded
+checkout against sample source `d7fe344` and central test source `091125c72`.
+It completed one fictional free order, with one request and one completion.
+
+The unreleased SDK candidate at `a4b4120` also passed the three ready-made
+layout journeys, the add-on and held-save journeys, and the privacy journey
+against the same sample and central sources. The privacy test observed no order
+request before acknowledgement and recorded no marketing opt-in. These runs
+used a diagnostic Gatsby install with a peer-dependency bypass and an added
+`ajv@8`. They do not qualify the dependency graph, real payments, inventory,
+ticket issuance, account isolation or interruption recovery.
+
 ## 2026-11-05: add-on fixture in progress
 
 The loopback fixture can opt into a fictional free add-on with a delayed save.

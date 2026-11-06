@@ -117,8 +117,9 @@ run verified that accepting privacy alone left that boolean false. This is a
 client-side check, not a durable server-side record of privacy consent.
 
 The fixture uses the actual published beta.28 `EmbeddedCheckout`. A TesterArmy
-GPT-6 Luna/high Chromium journey completed one free order on 5 November 2026;
-the fixture's independent counters recorded one order and one completion. This
+GPT-6 Luna/high Chromium journey completed one free order with the strengthened
+fixture and exact-origin browser guard on 6 November 2026 UTC. The fixture's
+independent counters recorded one order request and one completion. This
 verifies that fictional path only. It does not issue a real ticket or verify a
 payment provider, a seat map, account journeys or recovery after an interruption.
 The selector detects the planned ready-made single-page, progressive and
