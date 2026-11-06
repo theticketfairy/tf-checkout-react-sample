@@ -11,6 +11,12 @@ The Gatsby UI source was sample commit `6d4b5e8`; the local React SDK archive
 was built from shared-libraries commit `9d0ff4a`. This is not provider,
 inventory, real-price or ticket-issuance acceptance.
 
+A second fixture mode holds an add-on save until the local test releases it.
+Luna/high run `01a1aea0-2818-7a2b-88e6-8ab6e37d2b4e` observed Continue to
+payment disabled while the save was held, then completed one fictional order
+with that add-on. The fixture and test changes were uncommitted for this run;
+rerun against committed source before recording final acceptance.
+
 ## 2026-11-05: local free-checkout verification
 
 The sample still pins `tf-checkout-react@2.0.0-beta.28`. On the draft based on

@@ -8,6 +8,22 @@ import {
 } from './boundary.mjs'
 
 const fixture = newFixtureState({ withAddOn: process.env.TF_SAMPLE_FIXTURE_ADDON === '1' })
+const holdAddOn = process.env.TF_SAMPLE_FIXTURE_HOLD_ADDON === '1'
+let releaseHeldAddOn = null
+
+function waitForAddOnRelease() {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      releaseHeldAddOn = null
+      resolve(false)
+    }, 90000)
+    releaseHeldAddOn = () => {
+      clearTimeout(timer)
+      releaseHeldAddOn = null
+      resolve(true)
+    }
+  })
+}
 
 const headers = {
   'Content-Security-Policy': csp,
@@ -85,10 +101,27 @@ const server = http.createServer(async (req, res) => {
   const isFixture = isFixtureEndpoint(url.pathname)
   if (!isFixture) { proxyGatsby(req, res); return }
   try {
+    if (req.method === 'POST' && url.pathname === '/api/__fixture/release-add-on') {
+      if (!holdAddOn || !releaseHeldAddOn) {
+        reply(res, 409, { error: true, message: 'No simulated add-on save is held.' })
+        return
+      }
+      releaseHeldAddOn()
+      reply(res, 200, { released: true })
+      return
+    }
     const body = req.method === 'POST' ? await readBody(req) : null
     const result = fixtureRoute(req.method || '', url.pathname, body, fixture)
     if (!result) { reply(res, 404, { error: true, message: 'Unknown fixture route.' }); return }
-    if (result.delayMs) await new Promise((resolve) => setTimeout(resolve, result.delayMs))
+    if (result.delayMs && holdAddOn) {
+      if (!await waitForAddOnRelease()) {
+        result.cancel?.()
+        reply(res, 504, { error: true, message: 'The simulated add-on save timed out.' })
+        return
+      }
+    } else if (result.delayMs) {
+      await new Promise((resolve) => setTimeout(resolve, result.delayMs))
+    }
     result.complete?.()
     reply(res, result.status, result.body)
   } catch {

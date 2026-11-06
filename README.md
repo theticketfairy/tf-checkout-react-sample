@@ -103,6 +103,12 @@ rejects an order attempted before the save completes. Restart the proxy to
 clear its in-memory state. This is a UI and integration exercise, not evidence
 of real inventory, pricing, payment or ticket issuance.
 
+For a deterministic save-in-progress test, start the proxy with both
+`TF_SAMPLE_FIXTURE_ADDON=1` and `TF_SAMPLE_FIXTURE_HOLD_ADDON=1`. Once the
+fictional add-on save is pending, the local test harness can release it with
+`POST /api/__fixture/release-add-on`; the hold times out after 90 seconds.
+This control exists only on the loopback fixture server.
+
 The fixture uses the actual published beta.28 `EmbeddedCheckout`. A TesterArmy
 GPT-6 Luna/high Chromium journey completed one free order on 5 November 2026;
 the fixture's independent counters recorded one order and one completion. This

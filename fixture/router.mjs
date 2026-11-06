@@ -110,6 +110,7 @@ export function fixtureRoute(method, rawPath, body, state) {
         state.addOnQuantity = quantity
         state.addOnPending = false
       },
+      cancel: () => { state.addOnPending = false },
     }
   }
   if (method === 'GET' && path === '/api/v1/checkout-configs') return ok({ names_required: false, free_ticket: true, hide_phone_field: true })

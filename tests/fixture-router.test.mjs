@@ -84,3 +84,14 @@ test('the add-on fixture rejects unknown and malformed selections', () => {
   }
   assert.equal(state.orderAttempts, 0)
 })
+
+test('a timed-out simulated add-on save leaves its previous selection unchanged', () => {
+  const state = newFixtureState({ withAddOn: true })
+  fixtureRoute('POST', '/api/v1/event/1/add-to-cart/', cart, state)
+  const save = fixtureRoute('POST', '/api/v1/checkout', {
+    data: { attributes: { add_ons: { 901: 1 } } },
+  }, state)
+  save.cancel()
+  assert.equal(state.addOnPending, false)
+  assert.equal(state.addOnQuantity, 0)
+})
