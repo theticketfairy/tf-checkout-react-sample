@@ -15,7 +15,10 @@ A second fixture mode holds an add-on save until the local test releases it.
 Luna/high run `01a1aea0-2818-7a2b-88e6-8ab6e37d2b4e` observed Continue to
 payment disabled while the save was held, then completed one fictional order
 with that add-on. The fixture and test changes were uncommitted for this run;
-rerun against committed source before recording final acceptance.
+the committed-source rerun `01a1aea2-b068-7ad7-8812-8aa8c1b46ce2` also passed
+against fixture commit `4526851` and central test commit `e44a63428`. It used
+the same Gatsby UI and SDK candidate above. This confirms the fictional gate,
+not real payment, inventory, pricing or ticket issuance.
 
 ## 2026-11-05: local free-checkout verification
 
