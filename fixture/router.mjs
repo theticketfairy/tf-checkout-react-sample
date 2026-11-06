@@ -154,6 +154,9 @@ export function fixtureRoute(method, rawPath, body, state) {
       }
       state.orderAddOnQuantity = orderQuantity
     }
+    // Record only the synthetic boolean, never buyer fields. This is an oracle
+    // for checking privacy acknowledgement does not silently opt in marketing.
+    state.orderTtfOptIn = typeof a.ttf_opt_in === 'boolean' ? a.ttf_opt_in : null
     state.orderCreated = true
     state.orderAttempts += 1
     return ok({ hash: 'fixture-order', total: '0', pay_now: '0', status: 'pending' })

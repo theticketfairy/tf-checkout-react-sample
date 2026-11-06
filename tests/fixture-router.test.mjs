@@ -20,8 +20,19 @@ test('only the simulated free event, cart and order can complete', () => {
   assert.equal(fixtureRoute('POST', '/api/v1/order/fixture-order/complete_free_registration', null, state).status, 200)
   assert.equal(state.completed, true)
   assert.deepEqual(fixtureRoute('GET', '/api/__fixture/status', null, state).body.data.attributes, {
-    quantity: 1, orderCreated: true, completed: true, orderAttempts: 1, completions: 1,
+    quantity: 1, orderCreated: true, completed: true, orderAttempts: 1, completions: 1, orderTtfOptIn: null,
   })
+})
+
+test('records only the fictional order marketing flag for consent checks', () => {
+  for (const flag of [true, false]) {
+    const state = newFixtureState()
+    fixtureRoute('POST', '/api/v1/event/1/add-to-cart/', cart, state)
+    const body = { data: { attributes: { ...order.data.attributes, ttf_opt_in: flag } } }
+    assert.equal(fixtureRoute('POST', '/api/v1/on-checkout/', body, state).status, 200)
+    assert.equal(state.orderTtfOptIn, flag)
+    assert.equal(JSON.stringify(state).includes('demo@example.test'), false)
+  }
 })
 
 test('rejects provider routes, real events, and order attempts before a cart', () => {

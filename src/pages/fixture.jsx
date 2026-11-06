@@ -9,6 +9,7 @@ export default function FixturePage() {
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
   const [layout, setLayout] = useState('embedded')
+  const [requirePrivacy, setRequirePrivacy] = useState(false)
   const [started, setStarted] = useState(false)
 
   useEffect(() => {
@@ -58,6 +59,7 @@ export default function FixturePage() {
       <option value="steps" disabled={!runtime.sdk.ProgressiveCheckout}>Step by step{!runtime.sdk.ProgressiveCheckout ? ' (SDK update required)' : ''}</option>
       <option value="accordion" disabled={!runtime.sdk.AccordionCheckout}>Accordion{!runtime.sdk.AccordionCheckout ? ' (SDK update required)' : ''}</option>
     </select>{' '}
+    <label><input type="checkbox" checked={requirePrivacy && layout !== 'embedded'} disabled={layout === 'embedded'} onChange={(event) => setRequirePrivacy(event.target.checked)} /> Require a simulated privacy acknowledgement (new layouts)</label>{' '}
     <button type="submit">Start simulation</button>
   </form>
   else if (runtime) {
@@ -79,6 +81,7 @@ export default function FixturePage() {
           collectHolderContact={false}
           requireEmailConfirmation={false}
           confirmationMode="redirect"
+          privacyPolicy={requirePrivacy && layout !== 'embedded' ? { brandName: 'Fixture Festival', url: '/fixture/privacy' } : undefined}
           onComplete={complete}
         />
       </Provider>
