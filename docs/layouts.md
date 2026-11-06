@@ -59,10 +59,57 @@ Gatsby, configure and mount it only in the browser. This sample's
 [`src/pages/fixture.jsx`](../src/pages/fixture.jsx) shows a working browser-only
 setup with a fictional free event and memory storage.
 
-No usage example is included for the unreleased variants. After a new SDK
-release includes them, update this sample's dependency and documentation
-together, then verify each layout's props, navigation and payment recovery
-against that exact release.
+## Preview the upcoming layouts
+
+The following is a **source-candidate example**, not an import available from
+published beta.28. It illustrates how the new layouts can be selected without
+manually wiring individual checkout sections. Use the fictional local fixture
+until the SDK release and payment-recovery checks are complete.
+
+```jsx
+import {
+  SinglePageCheckout,
+  ProgressiveCheckout,
+  AccordionCheckout,
+} from 'tf-checkout-react'
+
+const layouts = {
+  single: SinglePageCheckout,
+  steps: ProgressiveCheckout,
+  accordion: AccordionCheckout,
+}
+
+export function PreviewCheckout({ eventId, layout, onOrderResult }) {
+  const Layout = layouts[layout]
+  if (!Layout) return <p>Choose an available checkout layout.</p>
+
+  return (
+    <Layout
+      eventId={String(eventId)}
+      confirmationMode="redirect"
+      onComplete={onOrderResult}
+    />
+  )
+}
+```
+
+Mount this under the same React Query provider and one-time browser SDK setup
+shown above. Choose a layout before checkout starts and keep its provider
+mounted during the cart and payment flow. `onOrderResult` must lead to a
+buyer-authorized order-status check; it is not a paid-receipt callback.
+
+| Layout | Buyer experience |
+| --- | --- |
+| `SinglePageCheckout` | Select tickets, then see buyer details and payment together. |
+| `ProgressiveCheckout` | Select tickets, enter buyer details and continue to payment in steps. |
+| `AccordionCheckout` | Select tickets, then expand buyer details, add-ons and waivers as needed. |
+
+The draft waits for add-on changes to finish before payment. It also accepts a
+required `privacyPolicy` separately from optional marketing labels; that
+acknowledgement is currently an in-memory gate rather than a durable server
+record. See the source candidate's layout guide for its full proposed props.
+After a new SDK release includes these exports, update this sample's dependency
+and documentation together and verify the exact published package.
 
 ## Original routes
 
