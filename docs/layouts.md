@@ -64,7 +64,31 @@ setup with a fictional free event and memory storage.
 The following is a **source-candidate example**, not an import available from
 published beta.28. It illustrates how the new layouts can be selected without
 manually wiring individual checkout sections. Use the fictional local fixture
-until the SDK release and payment-recovery checks are complete.
+until the SDK release and payment-recovery checks are complete. The beta.28
+cookie-based setup above is not a supported setup for these draft layouts:
+their reservation guard cannot establish ownership of ambient browser cookies
+or the default unobservable storage adapter.
+
+The local fixture uses an isolated, in-memory session and only fictional API
+responses. Its setup is shown below to make the preview reproducible; it is not
+a production account or payment configuration:
+
+```jsx
+import { configureCheckout, createMemoryStorage } from 'tf-checkout-react'
+
+configureCheckout({
+  baseUrl: '', // Only when served through this sample's local fixture proxy.
+  clientId: 'fixture',
+  clientSecret: '',
+  storage: createMemoryStorage(),
+  cookieAuth: false,
+  withCredentials: false,
+})
+```
+
+Memory storage is lost on reload. Do not substitute it for a qualified durable
+session or recovery design for real customers. The candidate's default browser
+setup, account ownership and payment recovery remain release gates.
 
 ```jsx
 import {
@@ -93,8 +117,8 @@ export function PreviewCheckout({ eventId, layout, onOrderResult }) {
 }
 ```
 
-Mount this under the same React Query provider and one-time browser SDK setup
-shown above. Choose a layout before checkout starts and keep its provider
+Mount this under a React Query provider and the fictional fixture setup shown
+above. Choose a layout before checkout starts and keep its provider
 mounted during the cart and payment flow. `onOrderResult` must lead to a
 buyer-authorized order-status check; it is not a paid-receipt callback.
 
