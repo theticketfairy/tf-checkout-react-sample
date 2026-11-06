@@ -3,6 +3,6 @@ import LegacyRouteNotice from '../../components/LegacyRouteNotice'
 
 export default function Checkout() {
   return <LegacyRouteNotice title="Checkout page moved">
-    <p>Payment is now part of the embedded checkout on the configured event page. This sample cannot resume a cart created by the old 1.x page.</p>
+    <p>Payment will be available in the embedded checkout once the new flow is ready. This sample cannot yet resume a cart created by the old 1.x page.</p>
   </LegacyRouteNotice>
 }

@@ -3,6 +3,6 @@ import LegacyRouteNotice from '../../components/LegacyRouteNotice'
 
 export default function BillingInfo() {
   return <LegacyRouteNotice title="Billing page moved">
-    <p>Billing is now part of the embedded checkout on the configured event page. This sample cannot resume a cart created by the old 1.x page.</p>
+    <p>Billing will be available in the embedded checkout once the new flow is ready. This sample cannot yet resume a cart created by the old 1.x page.</p>
   </LegacyRouteNotice>
 }
