@@ -10,6 +10,7 @@ export default function FixturePage() {
   const [result, setResult] = useState(null)
   const [layout, setLayout] = useState('embedded')
   const [requirePrivacy, setRequirePrivacy] = useState(false)
+  const [holderExercise, setHolderExercise] = useState(false)
   const [started, setStarted] = useState(false)
 
   useEffect(() => {
@@ -18,6 +19,7 @@ export default function FixturePage() {
       setError('Open this page through the local fixture server at ' + allowedOrigin + '/fixture/.')
       return () => { active = false }
     }
+    setHolderExercise(new URLSearchParams(window.location.search).get('holders') === '1')
     Promise.all([import('tf-checkout-react'), import('@tanstack/react-query')])
       .then(([sdk, query]) => {
         if (!active) return
@@ -77,7 +79,7 @@ export default function FixturePage() {
           eventId="1"
           auth={false}
           readAttributionFromUrl={false}
-          collectTicketHolders={false}
+          collectTicketHolders={holderExercise}
           collectHolderContact={false}
           requireEmailConfirmation={false}
           confirmationMode="redirect"
@@ -90,6 +92,7 @@ export default function FixturePage() {
     <h1>Local checkout simulation</h1>
     <p>This is a fictional free event. The local server cannot create a real order or connect to a payment provider.</p>
     <p>Use only <strong>Demo Buyer</strong> and <strong>demo@example.test</strong>; do not enter a phone number, address, real personal information or card details.</p>
+    {holderExercise && <p>For this holder exercise, start with Demo Buyer, then change the buyer's first name to Sample after editing the ticket selection.</p>}
     {checkout}
   </main>
 }

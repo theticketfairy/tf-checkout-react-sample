@@ -5,13 +5,14 @@ const reject = (status, message) => ({ status, body: { error: true, message } })
 const pathWithoutTrailingSlash = (path) => path.replace(/\/+$/, '') || '/'
 const ticketId = 'fixture-free-ticket'
 
-export function newFixtureState({ withAddOn = false, withConsentCheck = false } = {}) {
+export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false } = {}) {
   const state = { quantity: 0, orderCreated: false, completed: false, orderAttempts: 0, completions: 0 }
   if (withAddOn) Object.assign(state, {
     addOnEnabled: true, addOnQuantity: 0, addOnPending: false,
     orderAddOnQuantity: null, earlyOrderAttempts: 0,
   })
   if (withConsentCheck) state.consentCheckEnabled = true
+  if (withHolderCheck) Object.assign(state, { holderCheckEnabled: true, holderMatchesUpdatedBuyer: null })
   return state
 }
 
@@ -83,7 +84,7 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt) {
     state.quantity = qty
     state.orderCreated = false
     state.completed = false
-    return ok({ names_required: false })
+    return ok({ names_required: Boolean(state.holderCheckEnabled) })
   }
   if (method === 'GET' && path === '/api/v1/cart') {
     if (!state.quantity) return reject(409, 'No simulated cart exists.')
@@ -123,7 +124,7 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt) {
       cancel: () => { state.addOnPending = false },
     }
   }
-  if (method === 'GET' && path === '/api/v1/checkout-configs') return ok({ names_required: false, free_ticket: true, hide_phone_field: true })
+  if (method === 'GET' && path === '/api/v1/checkout-configs') return ok({ names_required: Boolean(state.holderCheckEnabled), free_ticket: true, hide_phone_field: true })
   if (method === 'GET' && path === '/api/v1/event/1/custom_fields') return ok([])
   if (method === 'GET' && path === '/api/v1/event/1/add-ons') return ok({
     add_ons: state.addOnEnabled ? [{
@@ -144,10 +145,22 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt) {
   if (method === 'POST' && path === '/api/v1/on-checkout') {
     const { pendingAtEntry } = observedAttempt ?? observeOrderAttempt(state)
     const a = body?.data?.attributes
-    if (!state.quantity || !a || a.first_name !== 'Demo' || a.last_name !== 'Buyer' ||
+    const expectedFirstName = state.holderCheckEnabled ? 'Sample' : 'Demo'
+    if (!state.quantity || !a || a.first_name !== expectedFirstName || a.last_name !== 'Buyer' ||
       a.email !== 'demo@example.test' || a.confirm_email !== 'demo@example.test' ||
       a.phone || a.street_address || a.city || a.zip) {
       return reject(422, 'Use only the displayed fictional buyer details and no address or phone.')
+    }
+    if (state.holderCheckEnabled) {
+      const holders = a.ticket_holders
+      const holder = Array.isArray(holders) && holders.length === 1 ? holders[0] : null
+      const allowedKeys = ['first_name', 'last_name', 'email', 'phone', 'ticket_type_id']
+      const matches = holder && typeof holder === 'object' && !Array.isArray(holder) &&
+        Object.keys(holder).every((key) => allowedKeys.includes(key)) &&
+        holder.first_name === 'Sample' && holder.last_name === 'Buyer' &&
+        holder.email === 'demo@example.test' && !holder.phone
+      if (!matches) return reject(422, 'The simulated holder must match the updated fictional buyer.')
+      state.holderMatchesUpdatedBuyer = true
     }
     if (state.addOnEnabled) {
       const orderAddOns = a.add_ons ?? {}

@@ -35,6 +35,24 @@ test('records only the fictional order marketing flag for consent checks', () =>
   }
 })
 
+test('the holder exercise accepts only the updated fictional buyer as holder', () => {
+  const state = newFixtureState({ withHolderCheck: true })
+  const reserved = fixtureRoute('POST', '/api/v1/event/1/add-to-cart/', cart, state)
+  assert.equal(reserved.body.data.attributes.names_required, true)
+  assert.equal(fixtureRoute('GET', '/api/v1/checkout-configs', null, state).body.data.attributes.names_required, true)
+  const attributes = {
+    ...order.data.attributes,
+    first_name: 'Sample',
+    ticket_holders: [{ first_name: 'Demo', last_name: 'Buyer', email: 'demo@example.test' }],
+  }
+  assert.equal(fixtureRoute('POST', '/api/v1/on-checkout/', { data: { attributes } }, state).status, 422)
+  assert.equal(state.holderMatchesUpdatedBuyer, null)
+  attributes.ticket_holders[0].first_name = 'Sample'
+  assert.equal(fixtureRoute('POST', '/api/v1/on-checkout/', { data: { attributes } }, state).status, 200)
+  assert.equal(state.holderMatchesUpdatedBuyer, true)
+  assert.equal(JSON.stringify(state).includes('demo@example.test'), false)
+})
+
 test('rejects provider routes, real events, and order attempts before a cart', () => {
   const state = newFixtureState()
   for (const [method, path] of [

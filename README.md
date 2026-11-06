@@ -114,6 +114,13 @@ fictional add-on save is pending, the local test harness can release it with
 `POST /api/__fixture/release-add-on`; the hold times out after 90 seconds.
 This control exists only on the loopback fixture server.
 
+To exercise ticket-holder details after editing a selection, restart the proxy
+with `TF_SAMPLE_FIXTURE_HOLDERS=1 npm run fixture` and open
+`http://127.0.0.1:4102/fixture/?holders=1`. Use the fictional details shown on
+the page. The fixture accepts the completed exercise only when the first holder
+matches the updated fictional buyer, and records a boolean rather than the
+holder's details. This is a local UI contract, not ticket-issuance acceptance.
+
 When testing an SDK candidate that exposes the new layouts, the fixture can
 also require a simulated privacy acknowledgement. Restart the fixture with
 `TF_SAMPLE_FIXTURE_CONSENT=1 npm run fixture` to record the submitted Ticket
