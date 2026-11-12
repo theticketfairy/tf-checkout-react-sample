@@ -1,5 +1,14 @@
 # Development progress
 
+## 2026-11-12: unpublished layout candidate
+
+The single-page, step-by-step and accordion layouts each completed one
+fictional free order in separate Luna/high Chromium runs against sample
+`dca661e`, central suite `9a264ac6a` and unreleased SDK source `aa5ac35`.
+The fixture recorded one order attempt and one completion in each run. The
+sample installed the SDK from a temporary local tarball; these runs do not
+qualify later SDK changes, real payments, seating, account actions or recovery.
+
 ## 2026-11-12: reproducible Gatsby fixture install
 
 Yarn Classic 1.22.22 generated the committed lockfile from a fresh install on
