@@ -5,9 +5,15 @@
 An opt-in loopback fixture and sample page exercise the unpublished React RSVP
 form with one fictional email. The router counts attempts before body parsing,
 rejects other email values, and can simulate a confirmed or interrupted
-response. It never sends email or stores the address. The central agent journey
-and exact SDK candidate run remain to be recorded; this is not production,
-native, event-eligibility or durable-recovery acceptance.
+response. It never sends email or stores the address. A Luna/high Chromium run
+`01a1d011-0730-78e0-bcb1-74d6704416a9` passed on sample `a17148c`, central
+`9c70194a4` and SDK `88f6c9c`, recording one confirmed and one interrupted
+fictional attempt. The local candidate package SHA-256 was
+`5793a8589dc4374c8eda451dbd41630dde511a5cc6be683ad12573a09a38bbd8`;
+all 271 installed members matched it. Dependencies were reused via an isolated
+overlay. An earlier run failed while the page was still loading and remains
+failed. This is not production, native, event-eligibility or durable-recovery
+acceptance.
 
 ## 2026-11-12: published beta.31 SDK
 
