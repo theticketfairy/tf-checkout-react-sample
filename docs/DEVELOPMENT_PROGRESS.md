@@ -30,7 +30,8 @@ checkout, account or resale functionality.
 
 A Yarn dependency audit changed from 29 high and 11 moderate findings to 18
 high and 7 moderate; the remaining findings include `sharp`,
-`webpack-dev-middleware` and GraphQL tooling. This is not a clean audit or a
+`webpack-dev-middleware` and GraphQL tooling. These counts describe affected
+dependency paths, not distinct advisories. This is not a clean audit or a
 qualification of those overrides for every Gatsby project. Independent review
 found no concrete dependency regression in the checked scope; the original
 sample workflows remain outstanding.
