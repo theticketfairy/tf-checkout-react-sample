@@ -11,6 +11,10 @@ independent review; it does not qualify real accounts, payments or recovery.
 That review subsequently reproduced a retained and in-flight web Pay action
 using the prior guest after a session switch, with a fictional transport. The
 candidate remains held while payment ownership is corrected.
+The new held-response fixture independently reproduced the in-flight case in
+failed Luna/high run `01a1cfbb-d035-79ed-ab28-1595ee7b2962`, using sample
+`3d7a7dc` and central `2f8715bb8`. The fictional service counted a review and
+free completion after the switch; the test expected neither.
 
 ## 2026-11-12: bundle boundary follow-up
 
