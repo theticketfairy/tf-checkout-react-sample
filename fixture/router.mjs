@@ -25,7 +25,7 @@ export function newFixtureState({ withAddOn = false, withConsentCheck = false, w
     orderReviewAttempts: 0, freeCompletionAttempts: 0,
   })
   if (withRsvp) Object.assign(state, { rsvpFixture: true, rsvpReads: 0, rsvpAttempts: 0, rsvpConfirmed: 0, rsvpUncertain: 0 })
-  if (withRsvp && withRsvpHold) Object.assign(state, { rsvpHoldEnabled: true, rsvpHeld: false, rsvpResponseReleased: false, rsvpResponseFinished: false, rsvpResponseClosed: false })
+  if (withRsvp && withRsvpHold) Object.assign(state, { rsvpHoldEnabled: true, rsvpHeld: false, rsvpResponseReleased: false, rsvpResponseFinished: false, rsvpResponseClosed: false, rsvpResponseClosedBeforeRelease: false, rsvpResponseOpenAtRelease: false })
   return state
 }
 

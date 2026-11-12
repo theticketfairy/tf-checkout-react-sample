@@ -29,6 +29,8 @@ test('the opt-in RSVP fixture accepts only the fictional email and records attem
   assert.equal(held.rsvpHoldEnabled, true)
   assert.equal(held.rsvpHeld, false)
   assert.equal(held.rsvpResponseReleased, false)
+  assert.equal(held.rsvpResponseClosedBeforeRelease, false)
+  assert.equal(held.rsvpResponseOpenAtRelease, false)
 })
 
 test('only the simulated free event, cart and order can complete', () => {

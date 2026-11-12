@@ -23,7 +23,7 @@ let releaseHeldAddOn = null
 let releaseHeldOrder = null
 let releaseHeldRsvp = null
 
-function waitForRsvpRelease() {
+function waitForRsvpRelease(response) {
   return new Promise((resolve) => {
     fixture.rsvpHeld = true
     const timer = setTimeout(() => {
@@ -35,8 +35,15 @@ function waitForRsvpRelease() {
       clearTimeout(timer)
       releaseHeldRsvp = null
       fixture.rsvpHeld = false
+      if (response.destroyed || response.writableEnded) {
+        fixture.rsvpResponseClosedBeforeRelease = true
+        resolve(false)
+        return false
+      }
+      fixture.rsvpResponseOpenAtRelease = true
       fixture.rsvpResponseReleased = true
       resolve(true)
+      return true
     }
   })
 }
@@ -165,7 +172,10 @@ const server = http.createServer(async (req, res) => {
         reply(res, 409, { error: true, message: 'No simulated RSVP response is held.' })
         return
       }
-      releaseHeldRsvp()
+      if (!releaseHeldRsvp()) {
+        reply(res, 409, { error: true, message: 'The simulated RSVP connection closed before release.' })
+        return
+      }
       reply(res, 200, { released: true })
       return
     }
@@ -197,9 +207,14 @@ const server = http.createServer(async (req, res) => {
         reply(res, 409, { error: true, message: 'A simulated RSVP response is already held.' })
         return
       }
-      if (res.destroyed) fixture.rsvpResponseClosed = true
-      else res.once('close', () => { fixture.rsvpResponseClosed = true })
-      if (!await waitForRsvpRelease()) {
+      if (res.destroyed) {
+        fixture.rsvpResponseClosed = true
+        fixture.rsvpResponseClosedBeforeRelease = true
+      } else res.once('close', () => {
+        fixture.rsvpResponseClosed = true
+        if (!fixture.rsvpResponseReleased) fixture.rsvpResponseClosedBeforeRelease = true
+      })
+      if (!await waitForRsvpRelease(res)) {
         if (!res.destroyed) reply(res, 504, { error: true, message: 'The simulated RSVP response timed out.' }, false)
         return
       }
