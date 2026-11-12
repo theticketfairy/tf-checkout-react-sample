@@ -21,7 +21,8 @@ export function newFixtureState({ withAddOn = false, withConsentCheck = false, w
   if (withBundleCheck) Object.assign(state, { bundleCheckEnabled: true, bundlePurchaseAttempts: 0 })
   if (withOrderHold) Object.assign(state, {
     orderHoldEnabled: true, orderHeld: false, orderGuest: null,
-    orderResponseFinished: false, orderReviewAttempts: 0, freeCompletionAttempts: 0,
+    orderResponseReleased: false, orderResponseFinished: false, orderResponseClosed: false,
+    orderReviewAttempts: 0, freeCompletionAttempts: 0,
   })
   return state
 }

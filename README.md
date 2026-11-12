@@ -131,7 +131,8 @@ For the in-flight order ownership exercise, start the proxy with
 and open `/fixture/?owners=1&currency=1`. The proxy holds the fictional order
 response until `POST /api/__fixture/release-order` or a four-minute timeout.
 Its status records only the fictional guest label and counts of order, review
-and completion requests. This control is loopback-only; it does not test a
+and completion requests, plus whether the held response finished or the client
+closed it. This control is loopback-only; it does not test a
 real payment, account, provider or recovery after an interruption.
 
 When testing an SDK candidate that exposes the new layouts, the fixture can

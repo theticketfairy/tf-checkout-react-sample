@@ -46,6 +46,7 @@ function waitForOrderRelease() {
       clearTimeout(timer)
       releaseHeldOrder = null
       fixture.orderHeld = false
+      fixture.orderResponseReleased = true
       resolve(true)
     }
   })
@@ -162,6 +163,8 @@ const server = http.createServer(async (req, res) => {
         reply(res, 409, { error: true, message: 'A simulated order response is already held.' })
         return
       }
+      if (res.destroyed) fixture.orderResponseClosed = true
+      else res.once('close', () => { fixture.orderResponseClosed = true })
       if (!await waitForOrderRelease()) {
         reply(res, 504, { error: true, message: 'The simulated order response timed out.' }, false)
         return
