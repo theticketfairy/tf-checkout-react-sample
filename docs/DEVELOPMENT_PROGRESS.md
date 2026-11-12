@@ -6,11 +6,23 @@ Three scoped Yarn resolutions update Gatsby's `path-to-regexp` to 0.1.13,
 GraphQL code generation's `lodash` to 4.18.1 and its relay compiler's
 `immutable` to 3.8.4. These are outside the requesting packages' declared
 ranges. The Gatsby build and 29 sample contract tests passed locally on Node
-20.20.2. A Yarn dependency audit changed from 29 high and 11 moderate findings
-to 18 high and 7 moderate; the remaining findings include `sharp`,
+20.20.2. A fresh frozen installation from sample source `61f0f71` also built
+and passed the 29 contracts. Its 42 tracked files matched the source archive,
+and all 268 installed SDK files matched the published beta.31 archive. A
+separate temporary Gatsby project built a page with a GraphQL fragment and
+generated TypeScript query definitions using the same installed dependencies.
+
+Luna/high Chromium run `01a1cffc-9372-7f4d-bd3b-6a001080a5ca`, using that
+clean sample and central source `aa6da4575`, completed one fictional free order;
+the fixture recorded one order and one completion. The report SHA-256 is
+`72e15d55a33740a2108637c78a6c6d6fe520f962c29106e623a49cc76acbf1ab`.
+It does not establish real payment, issuance, seating or account behavior.
+
+A Yarn dependency audit changed from 29 high and 11 moderate findings to 18
+high and 7 moderate; the remaining findings include `sharp`,
 `webpack-dev-middleware` and GraphQL tooling. This is not a clean audit or a
-qualification of those overrides for every Gatsby project. Fresh-install and
-agent-driven checkout checks are still required for this candidate.
+qualification of those overrides for every Gatsby project. Independent review
+and broader sample route checks remain outstanding.
 
 ## 2026-11-12: published beta.31 SDK
 
