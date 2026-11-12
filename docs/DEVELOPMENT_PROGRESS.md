@@ -1,5 +1,17 @@
 # Development progress
 
+## 2026-11-12: sample dependency follow-up
+
+Three scoped Yarn resolutions update Gatsby's `path-to-regexp` to 0.1.13,
+GraphQL code generation's `lodash` to 4.18.1 and its relay compiler's
+`immutable` to 3.8.4. These are outside the requesting packages' declared
+ranges. The Gatsby build and 29 sample contract tests passed locally on Node
+20.20.2. A Yarn dependency audit changed from 29 high and 11 moderate findings
+to 18 high and 7 moderate; the remaining findings include `sharp`,
+`webpack-dev-middleware` and GraphQL tooling. This is not a clean audit or a
+qualification of those overrides for every Gatsby project. Fresh-install and
+agent-driven checkout checks are still required for this candidate.
+
 ## 2026-11-12: published beta.31 SDK
 
 The sample now pins the published `tf-checkout-react@2.0.0-beta.31` archive.

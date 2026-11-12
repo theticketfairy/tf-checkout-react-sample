@@ -73,9 +73,13 @@ published SDK's seat-map dependency, whose declared React range stops at React
 17. The sample uses React 18; this check does not qualify seated checkout.
 Strict npm peer resolution also fails on the current graph. Resolve and verify
 those dependencies before using this sample as a production integration. A
-12 November 2026 Yarn audit also reported high-severity advisories in Gatsby's
+12 November 2026 Yarn audit still reported high-severity advisories in Gatsby's
 transitive dependencies, including `sharp` and `webpack-dev-middleware`; those
-findings still need to be assessed and resolved for the deployment.
+findings still need to be assessed and resolved for the deployment. The
+lockfile pins three targeted resolutions for `path-to-regexp`, `lodash` and
+`immutable`. They replace versions requested by Gatsby or its tooling with
+newer releases outside those packages' declared ranges, so test your build and
+deployment before adopting the sample's dependency graph.
 
 ## Local free-order fixture
 
