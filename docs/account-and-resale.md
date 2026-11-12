@@ -116,6 +116,16 @@ continuity, backend reconciliation and the payment safety requirements before
 enabling it. An order result or provider redirect alone is not confirmation of
 settlement.
 
+The legacy `POST /api/v1/ticket/:invitation_hash/process` action is a mutation:
+after validating the invitation, it removes active cart items, adds the resale
+ticket and records the resold ticket in the current session before returning
+checkout and add-on information. A replacement should make the effect on an
+existing cart clear, keep the same session for the following checkout, and
+resolve an interrupted response before repeating the request. The separate
+`decline` action rejects the invitation and can trigger the next waiting-list
+offer. These behaviors come from the legacy resale controller and service; they
+have not yet been exercised by this sample's new SDK integration.
+
 The pinned
 [beta.31 SDK guide](https://www.npmjs.com/package/tf-checkout-react/v/2.0.0-beta.31)
 describes the supported React components, hooks and session contracts.
