@@ -32,7 +32,19 @@ A Yarn dependency audit changed from 29 high and 11 moderate findings to 18
 high and 7 moderate; the remaining findings include `sharp`,
 `webpack-dev-middleware` and GraphQL tooling. This is not a clean audit or a
 qualification of those overrides for every Gatsby project. Independent review
-and the original sample workflows remain outstanding.
+found no concrete dependency regression in the checked scope; the original
+sample workflows remain outstanding.
+
+The audit comparison was repeated from baseline `4e1e173` and candidate
+`4ead0aa`, whose lockfile SHA-256 values are respectively
+`cc28920ab0752fd0807380e5aa72632a0bcc41269ba438aa93600851c42ebd7d` and
+`21cbece39ca10704af7838dbd6aee9d339598c04d4b311ca4a61e509921bc086`.
+The raw audit reports have SHA-256 values
+`9ab9087911fd13b389027718ad68480c1af3e14d5c680126d6088f35ac6ea2c6` and
+`2e2c20ee2d551b714da0c5987cccc8bb8cf6c4d9d27768308a550463ee3cbf68`.
+A repeated clean-source build logged Node 20.20.2, Yarn 1.22.22 and the candidate
+lock hash before succeeding; its log SHA-256 is
+`a149beae1f325c7174201bedbcabe15bc275e5e5602f17ad65a17aebfabc0cfb`.
 
 ## 2026-11-12: published beta.31 SDK
 
