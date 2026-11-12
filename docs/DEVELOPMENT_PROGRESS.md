@@ -1,5 +1,19 @@
 # Development progress
 
+## 2026-11-12: published beta.31 SDK
+
+The sample now pins the published `tf-checkout-react@2.0.0-beta.31` archive.
+The paired web and native beta packages and their Markdown and HTML guides were
+verified against the trusted CircleCI artifacts. This release changes docs and
+version metadata only; its runtime matches beta.30.
+
+A clean Yarn Classic frozen installation, Gatsby build and all 29 sample
+contract tests passed on Node 20.20.2. Gatsby and the seat renderer still report
+the documented peer warnings. The earlier fictional beta.30 browser run does
+not by itself verify the beta.31 package or live checkout. Original account,
+resale and real-event payment routes remain held pending their ownership and
+recovery contracts.
+
 ## 2026-11-12: layout lifecycle follow-up
 
 Unpublished SDK candidate `82f2b90` passed the fictional currency and bundle

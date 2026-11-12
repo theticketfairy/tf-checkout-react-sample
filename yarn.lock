@@ -9216,10 +9216,10 @@ text-table@^0.2.0:
   resolved "https://registry.yarnpkg.com/text-table/-/text-table-0.2.0.tgz#7f5ee823ae805207c00af2df4a84ec3fcfa570b4"
   integrity sha512-N+8UisAXDGk8PFXP4HAzVR9nbfmVJ3zYLAWiTIoqC5v5isinhr+r5uaO8+7r3BMfuNIufIsA7RdpVgacC2cSpw==
 
-tf-checkout-react@2.0.0-beta.30:
-  version "2.0.0-beta.30"
-  resolved "https://registry.yarnpkg.com/tf-checkout-react/-/tf-checkout-react-2.0.0-beta.30.tgz#ef01b152e793411a6d50c2a4bae5c29cf23f778e"
-  integrity sha512-3Xmwzz6SlEob3mOZyHACkxweR9Rv+2bSv0CH7iVD0vsSXzyGzZhK11IMZiNFQokfq12LT43HhvMBNQvEiYq1EA==
+tf-checkout-react@2.0.0-beta.31:
+  version "2.0.0-beta.31"
+  resolved "https://registry.yarnpkg.com/tf-checkout-react/-/tf-checkout-react-2.0.0-beta.31.tgz#c9d534d48883598382a2751353f28bc1afe846ed"
+  integrity sha512-rsEJcIPJbVBkhGRBYhUHdco0hKZnty1nC5a7bDNLCjy63hH9M9WYgC2v369nHLcAIEHbHp876TjaV/CzO4R5UA==
   dependencies:
     "@stripe/stripe-js" "^8.1.0"
     axios "^1.7.9"

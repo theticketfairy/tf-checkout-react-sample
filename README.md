@@ -1,7 +1,7 @@
 # Ticket Fairy React checkout sample
 
 This Gatsby sample is being migrated from the 1.x containers to the published
-shared-core `tf-checkout-react@2.0.0-beta.30`. It demonstrates public browser
+shared-core `tf-checkout-react@2.0.0-beta.31`. It demonstrates public browser
 configuration, an operator-confirmed test event, the current `EmbeddedCheckout`
 wiring, and the route changes needed for a 2.x integration.
 
@@ -29,8 +29,9 @@ isolation limitation is unresolved. See the practical integration guidance in
 
 ## Prerequisites
 
-- Node.js 18 or newer and Yarn Classic 1.22.22. Clean installs and builds were
-  verified with Node.js 18.20.5 and 20.20.2.
+- Node.js 18 or newer and Yarn Classic 1.22.22. A clean beta.31 install and
+  build passed with Node.js 20.20.2; the earlier beta.30 sample also built with
+  Node.js 18.20.5.
 - A published, approved test event with a numeric event ID and canonical URL
   slug. The operator must verify both values and the actual merchant/payment
   provider's test configuration through an authoritative integration record.
@@ -148,10 +149,12 @@ fixture and exact-origin browser guard on 6 November 2026 UTC. The fixture's
 independent counters recorded one order request and one completion. This
 verifies that fictional path only. It does not issue a real ticket or verify a
 payment provider, a seat map, account journeys or recovery after an interruption.
-The sample now pins beta.30. A separate Luna/high Chromium run on 12 November
-2026 completed the same fictional checkout with the published beta.30 archive;
-the fixture recorded one order attempt and one completion. The run used a
-diagnostic dependency overlay, so a clean installation remains unverified.
+The sample now pins beta.31, a documentation-only update to beta.30's runtime.
+A separate Luna/high Chromium run on 12 November 2026 completed the same
+fictional checkout with the published beta.30 archive; the fixture recorded one
+order attempt and one completion. That run used a diagnostic dependency overlay
+and does not verify beta.31. A separate clean frozen Yarn installation and
+Gatsby build passed with beta.31 and Node.js 20.20.2.
 The selector detects the planned ready-made single-page, progressive and
 accordion exports and keeps them unavailable until a release includes them.
 
@@ -207,7 +210,7 @@ sample calls `ttf.events.info(eventId)`. That SDK
 call can create or renew an event-scoped session. It compares the returned slug
 and requires a nonempty name, then displays both for the operator to inspect.
 
-The beta.30 event-info facade does not expose an independently returned ID.
+The beta.31 event-info facade does not expose an independently returned ID.
 Even `events.details().id` can be a fallback to the requested ID when the
 server omits one. Matching the slug and inspecting the name helps an operator
 check the configured ID; it is not independent proof of the ID or payment
@@ -305,11 +308,10 @@ other ready-made variants are pending the SDK update. Do not reconstruct 1.x
 carts from browser local storage. `ResumedCheckout` requires an existing cart
 in the same session.
 
-The [corrected beta.30 source guide](https://github.com/theticketfairy/tf-shared-libraries/tree/main/packages/tf-checkout-react#readme)
-describes its ready-made components and composed layout recipes (repository
-access required). The [published npm README](https://www.npmjs.com/package/tf-checkout-react/v/2.0.0-beta.30)
-still contains beta.28 labels and links; those immutable package docs need a
-new SDK release to be corrected.
+The [published beta.31 guide](https://www.npmjs.com/package/tf-checkout-react/v/2.0.0-beta.31)
+describes its ready-made components and composed layout recipes. The
+[API reference](https://unpkg.com/tf-checkout-react@2.0.0-beta.31/docs/API.html)
+provides the detailed component, hook and engine reference.
 
 ## Work remaining before release
 
