@@ -196,7 +196,10 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt) {
     if (!state.orderCreated) return reject(409, 'No simulated order exists.')
     state.completed = true
     state.completions += 1
-    return ok({ simulated: true })
+    return ok({
+      needIdVerification: false,
+      order_details: { order_hash: 'fixture-order', need_id_verification: false },
+    })
   }
   return reject(404, 'This route is not implemented by the local fixture.')
 }

@@ -17,7 +17,12 @@ test('only the simulated free event, cart and order can complete', () => {
   assert.equal(fixtureRoute('POST', '/api/v1/on-checkout/', order, state).status, 200)
   const review = fixtureRoute('GET', '/api/v1/order/fixture-order/review', null, state)
   assert.equal(review.body.data.attributes.order_details.total, '0')
-  assert.equal(fixtureRoute('POST', '/api/v1/order/fixture-order/complete_free_registration', null, state).status, 200)
+  const completion = fixtureRoute('POST', '/api/v1/order/fixture-order/complete_free_registration', null, state)
+  assert.equal(completion.status, 200)
+  assert.deepEqual(completion.body.data.attributes, {
+    needIdVerification: false,
+    order_details: { order_hash: 'fixture-order', need_id_verification: false },
+  })
   assert.equal(state.completed, true)
   assert.deepEqual(fixtureRoute('GET', '/api/__fixture/status', null, state).body.data.attributes, {
     quantity: 1, orderCreated: true, completed: true, orderAttempts: 1, completions: 1,

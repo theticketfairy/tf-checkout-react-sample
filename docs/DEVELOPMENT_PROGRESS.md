@@ -1,5 +1,13 @@
 # Development progress
 
+## 2026-11-12: free-registration fixture response
+
+The fictional completion endpoint now returns the original fixture order hash
+and matching identity-verification flags, as the legacy endpoint does. This
+lets the sample exercise the unreleased SDK's response validation without
+pretending the fixture proves ticket issuance or backend behavior. All 26
+sample contract checks pass.
+
 ## 2026-11-12: unpublished layout candidate
 
 The single-page, step-by-step and accordion layouts each completed one
