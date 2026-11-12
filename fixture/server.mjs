@@ -1,6 +1,6 @@
 // Loopback-only simulator and Gatsby development proxy. No upstream API proxy.
 import http from 'node:http'
-import { fixtureRoute, newFixtureState, observeOrderAttempt } from './router.mjs'
+import { fixtureRoute, newFixtureState, observeBundleAttempt, observeOrderAttempt } from './router.mjs'
 import {
   FIXTURE_HOST as host, FIXTURE_PORT as port, FIXTURE_ORIGIN as origin,
   FIXTURE_CSP as csp, validFixtureRequest, isFixtureEndpoint, localGatsbyRedirect,
@@ -13,6 +13,7 @@ const fixture = newFixtureState({
   withHolderCheck: process.env.TF_SAMPLE_FIXTURE_HOLDERS === '1',
   withOwnerCheck: process.env.TF_SAMPLE_FIXTURE_OWNER === '1',
   withCurrencyCheck: process.env.TF_SAMPLE_FIXTURE_CURRENCY === '1',
+  withBundleCheck: process.env.TF_SAMPLE_FIXTURE_BUNDLE === '1',
 })
 const holdAddOn = process.env.TF_SAMPLE_FIXTURE_HOLD_ADDON === '1'
 let releaseHeldAddOn = null
@@ -111,6 +112,9 @@ const server = http.createServer(async (req, res) => {
   const observedAttempt = req.method === 'POST' &&
     url.pathname.replace(/\/+$/, '') === '/api/v1/on-checkout'
     ? observeOrderAttempt(fixture) : undefined
+  const observedBundleAttempt = req.method === 'POST' &&
+    url.pathname.replace(/\/+$/, '') === '/api/v1/event/1/bundles/purchase'
+    ? observeBundleAttempt(fixture) : undefined
   try {
     if (req.method === 'POST' && url.pathname === '/api/__fixture/release-add-on') {
       if (!holdAddOn || !releaseHeldAddOn) {
@@ -122,7 +126,7 @@ const server = http.createServer(async (req, res) => {
       return
     }
     const body = req.method === 'POST' ? await readBody(req) : null
-    const result = fixtureRoute(req.method || '', url.pathname, body, fixture, observedAttempt)
+    const result = fixtureRoute(req.method || '', url.pathname, body, fixture, observedAttempt, observedBundleAttempt)
     if (!result) { reply(res, 404, { error: true, message: 'Unknown fixture route.' }); return }
     if (result.delayMs && holdAddOn) {
       if (!await waitForAddOnRelease()) {

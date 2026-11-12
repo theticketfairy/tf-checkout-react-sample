@@ -5,7 +5,7 @@ const reject = (status, message) => ({ status, body: { error: true, message } })
 const pathWithoutTrailingSlash = (path) => path.replace(/\/+$/, '') || '/'
 const ticketId = 'fixture-free-ticket'
 
-export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false, withCurrencyCheck = false } = {}) {
+export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false, withCurrencyCheck = false, withBundleCheck = false } = {}) {
   const state = { quantity: 0, orderCreated: false, completed: false, orderAttempts: 0, completions: 0 }
   if (withAddOn) Object.assign(state, {
     addOnEnabled: true, addOnQuantity: 0, addOnPending: false,
@@ -18,6 +18,7 @@ export function newFixtureState({ withAddOn = false, withConsentCheck = false, w
   if (withCurrencyCheck) Object.assign(state, {
     currencyCheckEnabled: true, currencyOwner: 'A', currencyCode: 'USD', currencyRequests: [],
   })
+  if (withBundleCheck) Object.assign(state, { bundleCheckEnabled: true, bundlePurchaseAttempts: 0 })
   return state
 }
 
@@ -30,9 +31,16 @@ export function observeOrderAttempt(state) {
   return { pendingAtEntry }
 }
 
+// Count attempts before parsing, but never retain buyer details or create an order.
+export function observeBundleAttempt(state) {
+  if (!state.bundleCheckEnabled) return false
+  state.bundlePurchaseAttempts += 1
+  return true
+}
+
 // Body data is inspected only to reject non-fixture buyer details; it is never
 // logged, returned or stored. Production and provider routes are never proxied.
-export function fixtureRoute(method, rawPath, body, state, observedAttempt) {
+export function fixtureRoute(method, rawPath, body, state, observedAttempt, observedBundleAttempt) {
   const path = pathWithoutTrailingSlash(rawPath)
   // With baseUrl: '', beta.28's Axios transport resolves this root-looking URL
   // under /api; retain the direct spelling too for an explicit host proxy.
@@ -59,6 +67,12 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt) {
   }
   if (method === 'GET' && path === '/api/v1/event/1/tickets') {
     return ok({
+      ...(state.bundleCheckEnabled ? { bundles: [{
+        id: 'fixture-bundle', name: 'Simulated weekend bundle', price: 0,
+        currency: state.currencyCode || 'USD', min_qty: 1, max_qty: 1,
+        holder_names: 'required',
+        components: [{ type: 'ticket_type', name: 'Simulated ticket', quantity: 1, referenceId: '1' }],
+      }] } : {}),
       tickets: {
         [ticketId]: {
           id: ticketId, selectionKey: 'event:1:ticket:1', isRegularTicket: true,
@@ -70,6 +84,10 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt) {
         },
       },
     })
+  }
+  if (method === 'POST' && path === '/api/v1/event/1/bundles/purchase' && state.bundleCheckEnabled) {
+    if (!observedBundleAttempt) observeBundleAttempt(state)
+    return reject(403, 'The local fixture cannot create a bundle order.')
   }
   if (method === 'POST' && path === '/api/v1/event/1/sdk-session') {
     return ok({

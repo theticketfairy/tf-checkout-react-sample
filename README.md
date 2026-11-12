@@ -120,6 +120,12 @@ To exercise a session change during Edit, restart the proxy with
 in-memory guest values. This exercise does not simulate a full account login,
 browser-managed cookie or cross-device session.
 
+For the currency and bundle owner exercise, start the proxy with
+`TF_SAMPLE_FIXTURE_OWNER=1 TF_SAMPLE_FIXTURE_CURRENCY=1 TF_SAMPLE_FIXTURE_BUNDLE=1 yarn fixture`
+and open `/fixture/?owners=1&currency=1`. The fixture adds a fictional bundle,
+counts every bundle purchase request on receipt and rejects it without storing
+buyer details or creating an order. It does not test payment or actual accounts.
+
 When testing an SDK candidate that exposes the new layouts, the fixture can
 also require a simulated privacy acknowledgement. Restart the fixture with
 `TF_SAMPLE_FIXTURE_CONSENT=1 yarn fixture` to record the submitted Ticket

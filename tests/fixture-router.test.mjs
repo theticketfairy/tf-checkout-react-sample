@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { fixtureRoute, newFixtureState, observeOrderAttempt } from '../fixture/router.mjs'
+import { fixtureRoute, newFixtureState, observeBundleAttempt, observeOrderAttempt } from '../fixture/router.mjs'
 
 const order = { data: { attributes: {
   first_name: 'Demo', last_name: 'Buyer', email: 'demo@example.test',
@@ -85,6 +85,21 @@ test('the currency exercise keeps fictional sessions separate', () => {
   assert.equal(change('GBP').status, 422)
   assert.equal(fixtureRoute('POST', '/api/__fixture/currency-owner', { owner: 'other' }, state).status, 422)
   assert.equal(fixtureRoute('POST', '/api/__fixture/currency-owner', { owner: 'B' }, newFixtureState()).status, 404)
+})
+
+test('the optional bundle fixture counts and rejects purchase attempts without retaining buyer data', () => {
+  const state = newFixtureState({ withBundleCheck: true })
+  const catalog = fixtureRoute('GET', '/api/v1/event/1/tickets', null, state)
+  assert.equal(catalog.body.data.attributes.bundles[0].name, 'Simulated weekend bundle')
+  const preobserved = observeBundleAttempt(state)
+  const result = fixtureRoute('POST', '/api/v1/event/1/bundles/purchase',
+    { data: { email: 'demo@example.test' } }, state, undefined, preobserved)
+  assert.equal(result.status, 403)
+  assert.equal(state.bundlePurchaseAttempts, 1)
+  assert.equal(JSON.stringify(state).includes('demo@example.test'), false)
+  assert.equal(fixtureRoute('POST', '/api/v1/event/1/bundles/purchase', {}, state).status, 403)
+  assert.equal(state.bundlePurchaseAttempts, 2)
+  assert.equal(fixtureRoute('POST', '/api/v1/event/1/bundles/purchase', {}, newFixtureState()).status, 404)
 })
 
 test('rejects provider routes, real events, and order attempts before a cart', () => {
