@@ -5,7 +5,7 @@ const reject = (status, message) => ({ status, body: { error: true, message } })
 const pathWithoutTrailingSlash = (path) => path.replace(/\/+$/, '') || '/'
 const ticketId = 'fixture-free-ticket'
 
-export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false, withCurrencyCheck = false, withBundleCheck = false, withOrderHold = false, withRsvp = false } = {}) {
+export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false, withCurrencyCheck = false, withBundleCheck = false, withOrderHold = false, withRsvp = false, withRsvpHold = false } = {}) {
   const state = { quantity: 0, orderCreated: false, completed: false, orderAttempts: 0, completions: 0 }
   if (withAddOn) Object.assign(state, {
     addOnEnabled: true, addOnQuantity: 0, addOnPending: false,
@@ -25,6 +25,7 @@ export function newFixtureState({ withAddOn = false, withConsentCheck = false, w
     orderReviewAttempts: 0, freeCompletionAttempts: 0,
   })
   if (withRsvp) Object.assign(state, { rsvpFixture: true, rsvpReads: 0, rsvpAttempts: 0, rsvpConfirmed: 0, rsvpUncertain: 0 })
+  if (withRsvp && withRsvpHold) Object.assign(state, { rsvpHoldEnabled: true, rsvpHeld: false, rsvpResponseReleased: false, rsvpResponseFinished: false, rsvpResponseClosed: false })
   return state
 }
 

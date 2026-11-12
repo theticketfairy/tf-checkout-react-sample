@@ -7,6 +7,7 @@ export default function RsvpFixturePage() {
   const [error, setError] = useState('')
   const [enabled, setEnabled] = useState(false)
   const [eventId, setEventId] = useState(1)
+  const [switchExercise, setSwitchExercise] = useState(false)
   useEffect(() => {
     let active = true
     if (window.location.origin !== allowedOrigin) {
@@ -14,6 +15,7 @@ export default function RsvpFixturePage() {
       return () => { active = false }
     }
     setEventId(new URLSearchParams(window.location.search).get('uncertain') === '1' ? 2 : 1)
+    setSwitchExercise(new URLSearchParams(window.location.search).get('switch') === '1')
     import('tf-checkout-react').then((candidate) => {
       if (!active) return
       if (candidate.isConfigured()) throw new Error('Reload for a fresh fixture session.')
@@ -33,6 +35,12 @@ export default function RsvpFixturePage() {
       <button type="button" onClick={() => setEnabled((value) => !value)}>
         {enabled ? 'Hide simulated RSVP' : 'Show simulated RSVP'}
       </button>
+      {switchExercise && <section aria-label="Fictional event controls">
+        <p>Showing fictional event {eventId}.</p>
+        <button type="button" onClick={() => setEventId((value) => value === 1 ? 2 : 1)}>
+          {eventId === 1 ? 'Switch to other event' : 'Return to first event'}
+        </button>
+      </section>}
       {sdk.RsvpContainer ? <sdk.RsvpContainer eventId={eventId} showSection={enabled} /> :
         <p role="alert">This simulation requires the RSVP SDK candidate.</p>}
     </>}

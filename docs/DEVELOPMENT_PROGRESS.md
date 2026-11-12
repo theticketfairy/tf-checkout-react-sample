@@ -15,6 +15,11 @@ overlay. An earlier run failed while the page was still loading and remains
 failed. This is not production, native, event-eligibility or durable-recovery
 acceptance.
 
+A follow-up fixture can hold a fictional RSVP response while the agent
+switches away from its event and returns. Its local release control is guarded
+by the opt-in fixture and cannot send email. The held-response browser
+journey has not yet been run on the revised SDK.
+
 ## 2026-11-12: published beta.31 SDK
 
 The sample now pins the published `tf-checkout-react@2.0.0-beta.31` archive.

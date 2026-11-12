@@ -25,6 +25,10 @@ test('the opt-in RSVP fixture accepts only the fictional email and records attem
   assert.equal(state.rsvpUncertain, 1)
   assert.equal(JSON.stringify(state).includes('example.'), false)
   assert.equal(fixtureRoute('POST', '/api/v1/event/1/send-rsvp-info', { data: { email: 'demo@example.test' } }, newFixtureState()).status, 404)
+  const held = newFixtureState({ withRsvp: true, withRsvpHold: true })
+  assert.equal(held.rsvpHoldEnabled, true)
+  assert.equal(held.rsvpHeld, false)
+  assert.equal(held.rsvpResponseReleased, false)
 })
 
 test('only the simulated free event, cart and order can complete', () => {

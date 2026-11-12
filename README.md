@@ -87,6 +87,12 @@ candidate package locally, start Gatsby as below, then start the proxy with
 response that cannot confirm the RSVP. This is not an event-eligibility,
 production delivery or durable-recovery test.
 
+For the event-return regression, start the proxy with both
+`TF_SAMPLE_FIXTURE_RSVP=1` and `TF_SAMPLE_FIXTURE_HOLD_RSVP=1`, and open
+`/fixture/rsvp/?switch=1`. The proxy holds the first fictional RSVP response
+until the local harness calls `POST /api/__fixture/release-rsvp`; the hold times
+out after 90 seconds. This control is available only on the loopback proxy.
+
 After a clean dependency resolution, start the Gatsby development server and
 the fixture proxy in separate terminals:
 
