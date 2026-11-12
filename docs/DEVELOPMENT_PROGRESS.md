@@ -1,5 +1,15 @@
 # Development progress
 
+## 2026-11-12: bundle boundary follow-up
+
+An unpublished SDK follow-up (`55d435f`) passed the fictional session-switch
+journey on current central source `cc39d127` in Luna/high run
+`01a1cf9b-3927-7776-aa8a-7eae68ea11f0`. The fixture recorded the expected
+currency requests and zero ticket or bundle order attempts. Its synthetic
+hook and transport checks also cover an unsupported layout mounting alongside
+an unrelated standalone flow. The SDK follow-up is awaiting fresh independent
+review; real accounts, provider behavior and recovery remain unqualified.
+
 ## 2026-11-12: current central fixture run
 
 The fictional currency and bundle journey passed on the current central test
