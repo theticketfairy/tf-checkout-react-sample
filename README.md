@@ -29,7 +29,8 @@ isolation limitation is unresolved. See the practical integration guidance in
 
 ## Prerequisites
 
-- Node.js 18 or newer and npm.
+- Node.js 18 or newer and Yarn Classic 1.22.22. The clean installation below
+  was verified with Node.js 20.20.2.
 - A published, approved test event with a numeric event ID and canonical URL
   slug. The operator must verify both values and the actual merchant/payment
   provider's test configuration through an authoritative integration record.
@@ -49,39 +50,31 @@ or Git.
 The React SDK bundles the shared checkout core. Do not install the private
 `tf-checkout-shared` workspace package separately.
 
-## Installation status
+## Install and run
 
-The package manifest pins the 2.x SDK. The old 1.x lockfile was removed because
-it cannot represent this dependency change. The published seat-map dependency has a React peer mismatch. In an isolated
-Node 22/npm 10 experiment, a minimal React 18 + beta.28 lock-only resolution
-completed with peer override warnings, `npm ls --package-lock-only` reported
-invalid React/ReactDOM peers, and strict peer resolution failed. That experiment
-was not a Gatsby install or a seat-flow test. A separate Gatsby 5.16.1/React 18
-metadata-only probe also failed strict peer resolution on Gatsby's own ESLint
-dependencies; the default npm lock reported an invalid experimental React peer.
-Resolve and qualify the dependency graph, then generate and commit a genuine
-lockfile. Do not hide the SDK mismatch with `--legacy-peer-deps`.
-
-Once the conflict is resolved:
+Install the pinned dependencies and start the sample:
 
 ```sh
-npm install
+yarn install --frozen-lockfile
 cp .env.example .env.development
 # Enter the public settings described below in .env.development.
-npm start
+yarn start
 ```
 
 Open `http://localhost:3002/`. Gatsby reads `.env.development` for
-`npm start`; provide corresponding `.env.production` values or build-environment
-variables for `npm run build`. Restart or rebuild after changing variables.
+`yarn start`; provide corresponding `.env.production` values or build-environment
+variables for `yarn build`. Restart or rebuild after changing variables. Run
+`yarn test:contracts` to check the sample configuration, guard and fixture router.
 
-Run `npm run test:contracts` for the configuration, guard and fixture-router
-contracts, and `npm run build` after dependency resolution. On 6 November 2026,
-all 26 contract tests passed. A diagnostic installation using a peer-dependency
-bypass and a separately installed `ajv@8` built the sample with Gatsby 5.16.1,
-Node 24.19.0 and npm 11.17.0. That diagnostic installation is not a supported
-clean install and did not produce a lockfile. Resolve the peer conflict before
-using these commands as a reproducible installation.
+The lockfile installs and builds the current sample, and a fictional free
+checkout has passed in Chromium. Yarn reports peer warnings from Gatsby and the
+published SDK's seat-map dependency, whose declared React range stops at React
+17. The sample uses React 18; this check does not qualify seated checkout.
+Strict npm peer resolution also fails on the current graph. Resolve and verify
+those dependencies before using this sample as a production integration. A
+12 November 2026 Yarn audit also reported high-severity advisories in Gatsby's
+transitive dependencies, including `sharp` and `webpack-dev-middleware`; those
+findings still need to be assessed and resolved for the deployment.
 
 ## Local free-order fixture
 
@@ -89,8 +82,8 @@ After a clean dependency resolution, start the Gatsby development server and
 the fixture proxy in separate terminals:
 
 ```sh
-npm start
-npm run fixture
+yarn start
+yarn fixture
 ```
 
 Open `http://127.0.0.1:4102/fixture/`. The proxy binds only to loopback, sends
@@ -102,7 +95,7 @@ zero-total event and accepts only **Demo Buyer** and **demo@example.test** for
 the simulated order; do not enter real buyer, address, phone or card data.
 
 To include a fictional free add-on and a delayed save in the fixture, stop the
-proxy and restart it with `TF_SAMPLE_FIXTURE_ADDON=1 npm run fixture`. The
+proxy and restart it with `TF_SAMPLE_FIXTURE_ADDON=1 yarn fixture`. The
 fixture records whether the selected add-on reached the simulated order and
 rejects an order attempted before the save completes. Restart the proxy to
 clear its in-memory state. This is a UI and integration exercise, not evidence
@@ -115,21 +108,21 @@ fictional add-on save is pending, the local test harness can release it with
 This control exists only on the loopback fixture server.
 
 To exercise ticket-holder details after editing a selection, restart the proxy
-with `TF_SAMPLE_FIXTURE_HOLDERS=1 npm run fixture` and open
+with `TF_SAMPLE_FIXTURE_HOLDERS=1 yarn fixture` and open
 `http://127.0.0.1:4102/fixture/?holders=1`. Use the fictional details shown on
 the page. The fixture accepts the completed exercise only when the first holder
 matches the updated fictional buyer, and records a boolean rather than the
 holder's details. This is a local UI contract, not ticket-issuance acceptance.
 
 To exercise a session change during Edit, restart the proxy with
-`TF_SAMPLE_FIXTURE_OWNER=1 npm run fixture` and open
+`TF_SAMPLE_FIXTURE_OWNER=1 yarn fixture` and open
 `http://127.0.0.1:4102/fixture/?owners=1`. Its buttons change only fictional
 in-memory guest values. This exercise does not simulate a full account login,
 browser-managed cookie or cross-device session.
 
 When testing an SDK candidate that exposes the new layouts, the fixture can
 also require a simulated privacy acknowledgement. Restart the fixture with
-`TF_SAMPLE_FIXTURE_CONSENT=1 npm run fixture` to record the submitted Ticket
+`TF_SAMPLE_FIXTURE_CONSENT=1 yarn fixture` to record the submitted Ticket
 Fairy marketing boolean separately. A local agent-driven
 run verified that accepting privacy alone left that boolean false. This is a
 client-side check, not a durable server-side record of privacy consent.
@@ -276,7 +269,7 @@ and reload recovery with authoritative status before allowing payment.
 | Route or source | Current behavior |
 | --- | --- |
 | `/` and `src/pages/index.js` | Opens the explicitly configured event, as the original sample did. |
-| `/fixture/` | Local-only simulated free checkout; its beta.28 Chromium free-order path passed the scoped agent journey described above. |
+| `/fixture/` | Local-only simulated free checkout; its beta.30 Chromium free-order path passed the scoped agent journey described above. |
 | `/events/[slug]/?eventId=...` | Requires the configured ID and slug, then operator consent before SDK session creation. Payment remains disabled. |
 | `/billing/billing-info` and `/billing/checkout` | Explain that billing and payment moved into the embedded flow; 1.x carts cannot be resumed here. |
 | `/billing/checkout-complete` | A neutral notice; it cannot establish the state of a legacy order. |
@@ -303,8 +296,8 @@ including its ready-made components and composed layout recipes.
 
 ## Work remaining before release
 
-- Resolve the seat-map peer conflict, generate a genuine lockfile, then install
-  and build without peer-dependency bypasses.
+- Resolve and qualify the Gatsby and published seat-map peer conflicts,
+  including the seated checkout path.
 - Run the contract tests and qualify Gatsby routing, CSS and assets in a
   deployed browser environment.
 - Confirm the approved event, ID/slug mapping, origin access and the actual

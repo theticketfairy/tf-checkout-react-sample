@@ -1,5 +1,24 @@
 # Development progress
 
+## 2026-11-12: reproducible Gatsby fixture install
+
+Yarn Classic 1.22.22 generated the committed lockfile from a fresh install on
+Node 20.20.2. A second clean directory installed it with `--frozen-lockfile`,
+built the sample and passed the 26 sample contract checks. The first installation built
+Gatsby 5.16.1 and ran the fictional free checkout in Chromium with Luna/high
+(`01a1cf0f-08c7-7c9d-b944-c1ba9f0891ec`): one order attempt and one completion.
+That run used sample source `b69bf92`, central test source `93af60f`, and the
+published beta.30 SDK bundle, SHA-256
+`e4003d2c098da73d4037f04ac3d9044ebe23b6e444d688b4ed051b968027073d`.
+The lockfile SHA-256 is
+`8ac63a0fc485bbf8bc38dbe50bd0dd4e30f9943a9f20dde95060fc9077293ca6`.
+Yarn reports Gatsby and seat-map peer warnings; this does not qualify seats,
+real payments, issuance, account flows or recovery.
+`yarn audit --groups dependencies --level high` returned 29 high findings in
+its summary, all on paths through Gatsby, including `sharp` and
+`webpack-dev-middleware`. They have not been assessed for this deployment or
+fixed by the lockfile; a clean build does not resolve those advisories.
+
 ## 2026-11-12: current SDK pin
 
 The sample manifest now pins the latest published shared-core React SDK,
@@ -11,8 +30,7 @@ completion. The installed SDK was the published beta.30 archive, SHA-256
 The run used a clean source copy and borrowed diagnostic dependencies, not a
 clean install or lockfile. Real payments, ticket issuance, account flows and
 recovery were not tested. The historical beta.28 runs below remain evidence for
-their original package only. A clean dependency resolution and release build
-are still required.
+their original package only. See the later clean-install result above.
 
 ## 2026-11-06 UTC: separate Vite experiment
 

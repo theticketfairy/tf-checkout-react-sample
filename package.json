@@ -2,6 +2,7 @@
   "name": "tf-checkout-react-sample-app",
   "version": "2.0.0",
   "private": true,
+  "packageManager": "yarn@1.22.22",
   "description": "A Gatsby integration example for the Ticket Fairy React checkout SDK",
   "engines": {
     "node": ">=18"
