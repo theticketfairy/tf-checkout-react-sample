@@ -14,6 +14,7 @@ The lockfile SHA-256 is
 `8ac63a0fc485bbf8bc38dbe50bd0dd4e30f9943a9f20dde95060fc9077293ca6`.
 Yarn reports Gatsby and seat-map peer warnings; this does not qualify seats,
 real payments, issuance, account flows or recovery.
+A separate frozen installation and build also passed on Node 18.20.5.
 `yarn audit --groups dependencies --level high` returned 29 high findings in
 its summary, all on paths through Gatsby, including `sharp` and
 `webpack-dev-middleware`. They have not been assessed for this deployment or

@@ -29,8 +29,8 @@ isolation limitation is unresolved. See the practical integration guidance in
 
 ## Prerequisites
 
-- Node.js 18 or newer and Yarn Classic 1.22.22. The clean installation below
-  was verified with Node.js 20.20.2.
+- Node.js 18 or newer and Yarn Classic 1.22.22. Clean installs and builds were
+  verified with Node.js 18.20.5 and 20.20.2.
 - A published, approved test event with a numeric event ID and canonical URL
   slug. The operator must verify both values and the actual merchant/payment
   provider's test configuration through an authoritative integration record.
