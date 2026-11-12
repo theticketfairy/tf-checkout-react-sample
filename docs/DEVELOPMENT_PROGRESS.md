@@ -6,7 +6,10 @@ An opt-in loopback fixture now exposes two fictional sessions and USD/EUR
 currency responses. It records only the session label and requested currency,
 so the central browser journey can verify that a new buyer receives the
 quick-buy currency without creating an order. The 27 sample contract checks
-pass. This fixture does not establish live pricing or buyer isolation.
+pass. The first Luna/high browser run failed: after switching from fictional
+session A to B, the page still showed USD and the fixture recorded no B
+currency request. The SDK owner transition is under investigation. This
+fixture does not establish live pricing or buyer isolation.
 
 ## 2026-11-12: free-registration fixture response
 
