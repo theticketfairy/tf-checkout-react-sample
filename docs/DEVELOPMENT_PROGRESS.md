@@ -8,6 +8,9 @@ session journey on central source `4fe9a77c` in Luna/high run
 and B/EUR, with no ticket or bundle order attempts. Toggle and post-unmount
 coverage is separate from that browser journey. The candidate is awaiting
 independent review; it does not qualify real accounts, payments or recovery.
+That review subsequently reproduced a retained and in-flight web Pay action
+using the prior guest after a session switch, with a fictional transport. The
+candidate remains held while payment ownership is corrected.
 
 ## 2026-11-12: bundle boundary follow-up
 
