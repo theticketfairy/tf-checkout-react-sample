@@ -5,7 +5,7 @@ const reject = (status, message) => ({ status, body: { error: true, message } })
 const pathWithoutTrailingSlash = (path) => path.replace(/\/+$/, '') || '/'
 const ticketId = 'fixture-free-ticket'
 
-export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false, withCurrencyCheck = false, withBundleCheck = false } = {}) {
+export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false, withCurrencyCheck = false, withBundleCheck = false, withOrderHold = false } = {}) {
   const state = { quantity: 0, orderCreated: false, completed: false, orderAttempts: 0, completions: 0 }
   if (withAddOn) Object.assign(state, {
     addOnEnabled: true, addOnQuantity: 0, addOnPending: false,
@@ -19,16 +19,26 @@ export function newFixtureState({ withAddOn = false, withConsentCheck = false, w
     currencyCheckEnabled: true, currencyOwner: 'A', currencyCode: 'USD', currencyRequests: [],
   })
   if (withBundleCheck) Object.assign(state, { bundleCheckEnabled: true, bundlePurchaseAttempts: 0 })
+  if (withOrderHold) Object.assign(state, {
+    orderHoldEnabled: true, orderHeld: false, orderGuest: null,
+    orderResponseFinished: false, orderReviewAttempts: 0, freeCompletionAttempts: 0,
+  })
   return state
 }
 
 // The HTTP server calls this on receipt, before waiting for a request body.
 // Direct fixture tests use the same observation inside fixtureRoute.
-export function observeOrderAttempt(state) {
+export function observeOrderAttempt(state, guestHeader) {
   state.orderAttempts += 1
+  let guest = null
+  if (state.orderHoldEnabled) {
+    if (guestHeader === 'fixture-guest-session-A') guest = 'A'
+    if (guestHeader === 'fixture-guest-session-B') guest = 'B'
+    state.orderGuest = guest
+  }
   const pendingAtEntry = Boolean(state.addOnEnabled && state.addOnPending)
   if (pendingAtEntry) state.earlyOrderAttempts += 1
-  return { pendingAtEntry }
+  return { pendingAtEntry, guest }
 }
 
 // Count attempts before parsing, but never retain buyer details or create an order.
@@ -185,7 +195,8 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt, obse
     return { status: 200, body: { data: {} } }
   }
   if (method === 'POST' && path === '/api/v1/on-checkout') {
-    const { pendingAtEntry } = observedAttempt ?? observeOrderAttempt(state)
+    const { pendingAtEntry, guest } = observedAttempt ?? observeOrderAttempt(state)
+    if (state.orderHoldEnabled && !guest) return reject(422, 'Use a fictional fixture session.')
     const a = body?.data?.attributes
     const expectedFirstName = state.holderCheckEnabled ? 'Sample' : 'Demo'
     if (!state.quantity || !a || a.first_name !== expectedFirstName || a.last_name !== 'Buyer' ||
@@ -228,10 +239,12 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt, obse
     return ok({ hash: 'fixture-order', total: '0', pay_now: '0', status: 'pending' })
   }
   if (method === 'GET' && path === '/api/v1/order/fixture-order/review') {
+    if (state.orderHoldEnabled) state.orderReviewAttempts += 1
     if (!state.orderCreated) return reject(409, 'No simulated order exists.')
     return ok({ order_details: { id: 1, total: '0', currency: 'USD' }, payment_method: {} })
   }
   if (method === 'POST' && path === '/api/v1/order/fixture-order/complete_free_registration') {
+    if (state.orderHoldEnabled) state.freeCompletionAttempts += 1
     if (!state.orderCreated) return reject(409, 'No simulated order exists.')
     state.completed = true
     state.completions += 1

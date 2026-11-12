@@ -69,6 +69,29 @@ test('the session exercise counts reservations without storing buyer information
   assert.equal(JSON.stringify(state).includes('demo@example.test'), false)
 })
 
+test('the held-order exercise records only the fictional guest and later requests', () => {
+  const state = newFixtureState({ withOrderHold: true })
+  fixtureRoute('POST', '/api/v1/event/1/add-to-cart/', cart, state)
+  const attempted = observeOrderAttempt(state, 'fixture-guest-session-A')
+  assert.equal(fixtureRoute('POST', '/api/v1/on-checkout/', order, state, attempted).status, 200)
+  assert.equal(state.orderGuest, 'A')
+  assert.equal(state.orderAttempts, 1)
+  assert.equal(state.orderReviewAttempts, 0)
+  assert.equal(state.freeCompletionAttempts, 0)
+  assert.equal(JSON.stringify(state).includes('demo@example.test'), false)
+  assert.equal(fixtureRoute('GET', '/api/v1/order/fixture-order/review', null, state).status, 200)
+  assert.equal(fixtureRoute('POST', '/api/v1/order/fixture-order/complete_free_registration', null, state).status, 200)
+  assert.equal(state.orderReviewAttempts, 1)
+  assert.equal(state.freeCompletionAttempts, 1)
+
+  const invalid = newFixtureState({ withOrderHold: true })
+  fixtureRoute('POST', '/api/v1/event/1/add-to-cart/', cart, invalid)
+  const unknown = observeOrderAttempt(invalid, 'not-a-fixture-session')
+  assert.equal(fixtureRoute('POST', '/api/v1/on-checkout/', order, invalid, unknown).status, 422)
+  assert.equal(invalid.orderCreated, false)
+  assert.equal(invalid.orderGuest, null)
+})
+
 test('the currency exercise keeps fictional sessions separate', () => {
   const state = newFixtureState({ withCurrencyCheck: true })
   const change = (code) => fixtureRoute('POST', '/api/v1/event/1/currency', {

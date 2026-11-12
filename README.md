@@ -126,6 +126,14 @@ and open `/fixture/?owners=1&currency=1`. The fixture adds a fictional bundle,
 counts every bundle purchase request on receipt and rejects it without storing
 buyer details or creating an order. It does not test payment or actual accounts.
 
+For the in-flight order ownership exercise, start the proxy with
+`TF_SAMPLE_FIXTURE_OWNER=1 TF_SAMPLE_FIXTURE_CURRENCY=1 TF_SAMPLE_FIXTURE_HOLD_ORDER=1 yarn fixture`
+and open `/fixture/?owners=1&currency=1`. The proxy holds the fictional order
+response until `POST /api/__fixture/release-order` or a four-minute timeout.
+Its status records only the fictional guest label and counts of order, review
+and completion requests. This control is loopback-only; it does not test a
+real payment, account, provider or recovery after an interruption.
+
 When testing an SDK candidate that exposes the new layouts, the fixture can
 also require a simulated privacy acknowledgement. Restart the fixture with
 `TF_SAMPLE_FIXTURE_CONSENT=1 yarn fixture` to record the submitted Ticket

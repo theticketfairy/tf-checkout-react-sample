@@ -14,9 +14,11 @@ const fixture = newFixtureState({
   withOwnerCheck: process.env.TF_SAMPLE_FIXTURE_OWNER === '1',
   withCurrencyCheck: process.env.TF_SAMPLE_FIXTURE_CURRENCY === '1',
   withBundleCheck: process.env.TF_SAMPLE_FIXTURE_BUNDLE === '1',
+  withOrderHold: process.env.TF_SAMPLE_FIXTURE_HOLD_ORDER === '1',
 })
 const holdAddOn = process.env.TF_SAMPLE_FIXTURE_HOLD_ADDON === '1'
 let releaseHeldAddOn = null
+let releaseHeldOrder = null
 
 function waitForAddOnRelease() {
   return new Promise((resolve) => {
@@ -32,19 +34,36 @@ function waitForAddOnRelease() {
   })
 }
 
+function waitForOrderRelease() {
+  return new Promise((resolve) => {
+    fixture.orderHeld = true
+    const timer = setTimeout(() => {
+      releaseHeldOrder = null
+      fixture.orderHeld = false
+      resolve(false)
+    }, 240000)
+    releaseHeldOrder = () => {
+      clearTimeout(timer)
+      releaseHeldOrder = null
+      fixture.orderHeld = false
+      resolve(true)
+    }
+  })
+}
+
 const headers = {
   'Content-Security-Policy': csp,
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
 }
-function reply(res, status, body) {
+function reply(res, status, body, includeGuest = true) {
   res.writeHead(status, {
     ...headers,
     'Content-Type': 'application/json',
-    'Authorization-Guest': fixture.currencyCheckEnabled
+    ...(includeGuest && { 'Authorization-Guest': fixture.currencyCheckEnabled
       ? 'fixture-guest-session-' + fixture.currencyOwner
-      : 'fixture-guest-0000000000000001',
+      : 'fixture-guest-0000000000000001' }),
   })
   res.end(JSON.stringify(body))
 }
@@ -111,7 +130,7 @@ const server = http.createServer(async (req, res) => {
   if (!isFixture) { proxyGatsby(req, res); return }
   const observedAttempt = req.method === 'POST' &&
     url.pathname.replace(/\/+$/, '') === '/api/v1/on-checkout'
-    ? observeOrderAttempt(fixture) : undefined
+    ? observeOrderAttempt(fixture, req.headers['authorization-guest']) : undefined
   const observedBundleAttempt = req.method === 'POST' &&
     url.pathname.replace(/\/+$/, '') === '/api/v1/event/1/bundles/purchase'
     ? observeBundleAttempt(fixture) : undefined
@@ -125,9 +144,30 @@ const server = http.createServer(async (req, res) => {
       reply(res, 200, { released: true })
       return
     }
+    if (req.method === 'POST' && url.pathname === '/api/__fixture/release-order') {
+      if (!fixture.orderHoldEnabled || !releaseHeldOrder) {
+        reply(res, 409, { error: true, message: 'No simulated order response is held.' })
+        return
+      }
+      releaseHeldOrder()
+      reply(res, 200, { released: true })
+      return
+    }
     const body = req.method === 'POST' ? await readBody(req) : null
     const result = fixtureRoute(req.method || '', url.pathname, body, fixture, observedAttempt, observedBundleAttempt)
     if (!result) { reply(res, 404, { error: true, message: 'Unknown fixture route.' }); return }
+    const holdOrderResponse = fixture.orderHoldEnabled && observedAttempt && result.status === 200
+    if (holdOrderResponse) {
+      if (releaseHeldOrder) {
+        reply(res, 409, { error: true, message: 'A simulated order response is already held.' })
+        return
+      }
+      if (!await waitForOrderRelease()) {
+        reply(res, 504, { error: true, message: 'The simulated order response timed out.' }, false)
+        return
+      }
+      res.on('finish', () => { fixture.orderResponseFinished = true })
+    }
     if (result.delayMs && holdAddOn) {
       if (!await waitForAddOnRelease()) {
         result.cancel?.()
@@ -138,7 +178,7 @@ const server = http.createServer(async (req, res) => {
       await new Promise((resolve) => setTimeout(resolve, result.delayMs))
     }
     result.complete?.()
-    reply(res, result.status, result.body)
+    reply(res, result.status, result.body, !holdOrderResponse)
   } catch {
     if (!res.headersSent && !res.destroyed) reply(res, 400, { error: true, message: 'Invalid fixture request.' })
   }
