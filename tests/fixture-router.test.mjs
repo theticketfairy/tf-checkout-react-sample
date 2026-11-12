@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { fixtureRoute, newFixtureState, observeBundleAttempt, observeOrderAttempt } from '../fixture/router.mjs'
+import { fixtureRoute, newFixtureState, observeBundleAttempt, observeOrderAttempt, observeRsvpAttempt } from '../fixture/router.mjs'
 
 const order = { data: { attributes: {
   first_name: 'Demo', last_name: 'Buyer', email: 'demo@example.test',
@@ -9,6 +9,23 @@ const order = { data: { attributes: {
 const cart = { data: { attributes: {
   ticket_types: { 'fixture-free-ticket': { quantity: 1 } },
 } } }
+
+test('the opt-in RSVP fixture accepts only the fictional email and records attempts', () => {
+  const state = newFixtureState({ withRsvp: true })
+  assert.equal(fixtureRoute('GET', '/api/v1/event/1', null, state).status, 200)
+  assert.equal(state.rsvpReads, 1)
+  const observed = observeRsvpAttempt(state)
+  assert.equal(fixtureRoute('POST', '/api/v1/event/1/send-rsvp-info', { data: { email: 'demo@example.test' } }, state, undefined, undefined, observed).status, 200)
+  assert.equal(state.rsvpAttempts, 1)
+  assert.equal(state.rsvpConfirmed, 1)
+  assert.equal(fixtureRoute('POST', '/api/v1/event/1/send-rsvp-info', { data: { email: 'demo@example.test' } }, state).status, 403)
+  assert.equal(fixtureRoute('POST', '/api/v1/event/2/send-rsvp-info', { data: { email: 'demo@example.test' } }, state).status, 503)
+  assert.equal(fixtureRoute('POST', '/api/v1/event/2/send-rsvp-info', { data: { email: 'other@example.invalid' } }, state).status, 422)
+  assert.equal(state.rsvpAttempts, 4)
+  assert.equal(state.rsvpUncertain, 1)
+  assert.equal(JSON.stringify(state).includes('example.'), false)
+  assert.equal(fixtureRoute('POST', '/api/v1/event/1/send-rsvp-info', { data: { email: 'demo@example.test' } }, newFixtureState()).status, 404)
+})
 
 test('only the simulated free event, cart and order can complete', () => {
   const state = newFixtureState()

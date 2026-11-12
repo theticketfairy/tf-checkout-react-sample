@@ -5,7 +5,7 @@ const reject = (status, message) => ({ status, body: { error: true, message } })
 const pathWithoutTrailingSlash = (path) => path.replace(/\/+$/, '') || '/'
 const ticketId = 'fixture-free-ticket'
 
-export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false, withCurrencyCheck = false, withBundleCheck = false, withOrderHold = false } = {}) {
+export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false, withCurrencyCheck = false, withBundleCheck = false, withOrderHold = false, withRsvp = false } = {}) {
   const state = { quantity: 0, orderCreated: false, completed: false, orderAttempts: 0, completions: 0 }
   if (withAddOn) Object.assign(state, {
     addOnEnabled: true, addOnQuantity: 0, addOnPending: false,
@@ -24,6 +24,7 @@ export function newFixtureState({ withAddOn = false, withConsentCheck = false, w
     orderResponseReleased: false, orderResponseFinished: false, orderResponseClosed: false,
     orderReviewAttempts: 0, freeCompletionAttempts: 0,
   })
+  if (withRsvp) Object.assign(state, { rsvpFixture: true, rsvpReads: 0, rsvpAttempts: 0, rsvpConfirmed: 0, rsvpUncertain: 0 })
   return state
 }
 
@@ -49,9 +50,15 @@ export function observeBundleAttempt(state) {
   return true
 }
 
+export function observeRsvpAttempt(state) {
+  if (!state.rsvpFixture) return false
+  state.rsvpAttempts += 1
+  return true
+}
+
 // Body data is inspected only to reject non-fixture buyer details; it is never
 // logged, returned or stored. Production and provider routes are never proxied.
-export function fixtureRoute(method, rawPath, body, state, observedAttempt, observedBundleAttempt) {
+export function fixtureRoute(method, rawPath, body, state, observedAttempt, observedBundleAttempt, observedRsvpAttempt) {
   const path = pathWithoutTrailingSlash(rawPath)
   // With baseUrl: '', beta.28's Axios transport resolves this root-looking URL
   // under /api; retain the direct spelling too for an explicit host proxy.
@@ -70,11 +77,30 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt, obse
     return ok({ owner: state.currencyOwner })
   }
   if (method === 'GET' && path === '/api/v1/event/1') {
+    if (state.rsvpFixture) state.rsvpReads += 1
     return ok({
       name: 'Fixture Festival (simulation)', slug: 'fixture-festival',
       currency: { currency: state.currencyCode || 'USD', symbol: '$', decimal_places: 2 },
       allowMultipleTicketTypePurchases: false,
     })
+  }
+  if (method === 'GET' && path === '/api/v1/event/2' && state.rsvpFixture) {
+    state.rsvpReads += 1
+    return ok({ name: 'Fictional RSVP event', slug: 'fixture-rsvp' })
+  }
+  if (method === 'POST' && /^\/api\/v1\/event\/[12]\/send-rsvp-info$/.test(path) && state.rsvpFixture) {
+    if (!observedRsvpAttempt) observeRsvpAttempt(state)
+    if (!body || typeof body !== 'object' || Object.keys(body).join() !== 'data' ||
+        !body.data || Object.keys(body.data).join() !== 'email' ||
+        body.data.email !== 'demo@example.test')
+      return reject(422, 'Use only the displayed fictional email address.')
+    if (path.includes('/event/2/')) {
+      state.rsvpUncertain += 1
+      return reject(503, 'The simulated RSVP response was interrupted.')
+    }
+    if (state.rsvpConfirmed) return reject(403, 'RSVP already created.')
+    state.rsvpConfirmed += 1
+    return { status: 200, body: { success: true, error: false, message: 'Your RSVP is confirmed. Please check your email.', status: 200 } }
   }
   if (method === 'GET' && path === '/api/v1/event/1/tickets') {
     return ok({

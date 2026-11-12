@@ -79,6 +79,14 @@ findings still need to be assessed and resolved for the deployment.
 
 ## Local free-order fixture
 
+The unpublished SDK RSVP form has a separate fictional fixture. Install the
+candidate package locally, start Gatsby as below, then start the proxy with
+`TF_SAMPLE_FIXTURE_RSVP=1 yarn fixture` and open
+`http://127.0.0.1:4102/fixture/rsvp/`. The form starts hidden and accepts only
+`demo@example.test`; no email is sent. Append `?uncertain=1` to simulate a
+response that cannot confirm the RSVP. This is not an event-eligibility,
+production delivery or durable-recovery test.
+
 After a clean dependency resolution, start the Gatsby development server and
 the fixture proxy in separate terminals:
 

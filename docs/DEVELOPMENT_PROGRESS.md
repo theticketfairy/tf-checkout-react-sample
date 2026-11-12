@@ -1,5 +1,14 @@
 # Development progress
 
+## 2026-11-12: RSVP fixture candidate
+
+An opt-in loopback fixture and sample page exercise the unpublished React RSVP
+form with one fictional email. The router counts attempts before body parsing,
+rejects other email values, and can simulate a confirmed or interrupted
+response. It never sends email or stores the address. The central agent journey
+and exact SDK candidate run remain to be recorded; this is not production,
+native, event-eligibility or durable-recovery acceptance.
+
 ## 2026-11-12: published beta.31 SDK
 
 The sample now pins the published `tf-checkout-react@2.0.0-beta.31` archive.

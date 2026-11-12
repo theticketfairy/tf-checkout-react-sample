@@ -1,6 +1,6 @@
 // Loopback-only simulator and Gatsby development proxy. No upstream API proxy.
 import http from 'node:http'
-import { fixtureRoute, newFixtureState, observeBundleAttempt, observeOrderAttempt } from './router.mjs'
+import { fixtureRoute, newFixtureState, observeBundleAttempt, observeOrderAttempt, observeRsvpAttempt } from './router.mjs'
 import {
   FIXTURE_HOST as host, FIXTURE_PORT as port, FIXTURE_ORIGIN as origin,
   FIXTURE_CSP as csp, validFixtureRequest, isFixtureEndpoint, localGatsbyRedirect,
@@ -15,6 +15,7 @@ const fixture = newFixtureState({
   withCurrencyCheck: process.env.TF_SAMPLE_FIXTURE_CURRENCY === '1',
   withBundleCheck: process.env.TF_SAMPLE_FIXTURE_BUNDLE === '1',
   withOrderHold: process.env.TF_SAMPLE_FIXTURE_HOLD_ORDER === '1',
+  withRsvp: process.env.TF_SAMPLE_FIXTURE_RSVP === '1',
 })
 const holdAddOn = process.env.TF_SAMPLE_FIXTURE_HOLD_ADDON === '1'
 let releaseHeldAddOn = null
@@ -135,6 +136,9 @@ const server = http.createServer(async (req, res) => {
   const observedBundleAttempt = req.method === 'POST' &&
     url.pathname.replace(/\/+$/, '') === '/api/v1/event/1/bundles/purchase'
     ? observeBundleAttempt(fixture) : undefined
+  const observedRsvpAttempt = req.method === 'POST' &&
+    /^\/api\/v1\/event\/[12]\/send-rsvp-info\/?$/.test(url.pathname)
+    ? observeRsvpAttempt(fixture) : undefined
   try {
     if (req.method === 'POST' && url.pathname === '/api/__fixture/release-add-on') {
       if (!holdAddOn || !releaseHeldAddOn) {
@@ -155,7 +159,7 @@ const server = http.createServer(async (req, res) => {
       return
     }
     const body = req.method === 'POST' ? await readBody(req) : null
-    const result = fixtureRoute(req.method || '', url.pathname, body, fixture, observedAttempt, observedBundleAttempt)
+    const result = fixtureRoute(req.method || '', url.pathname, body, fixture, observedAttempt, observedBundleAttempt, observedRsvpAttempt)
     if (!result) { reply(res, 404, { error: true, message: 'Unknown fixture route.' }); return }
     const holdOrderResponse = fixture.orderHoldEnabled && observedAttempt && result.status === 200
     if (holdOrderResponse) {
