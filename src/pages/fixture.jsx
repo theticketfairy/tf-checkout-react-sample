@@ -12,7 +12,9 @@ export default function FixturePage() {
   const [requirePrivacy, setRequirePrivacy] = useState(false)
   const [holderExercise, setHolderExercise] = useState(false)
   const [ownerExercise, setOwnerExercise] = useState(false)
+  const [currencyExercise, setCurrencyExercise] = useState(false)
   const [fixtureOwner, setFixtureOwner] = useState('A')
+  const [switchingOwner, setSwitchingOwner] = useState(false)
   const [started, setStarted] = useState(false)
 
   useEffect(() => {
@@ -23,6 +25,7 @@ export default function FixturePage() {
     }
     setHolderExercise(new URLSearchParams(window.location.search).get('holders') === '1')
     setOwnerExercise(new URLSearchParams(window.location.search).get('owners') === '1')
+    setCurrencyExercise(new URLSearchParams(window.location.search).get('currency') === '1')
     Promise.all([import('tf-checkout-react'), import('@tanstack/react-query')])
       .then(([sdk, query]) => {
         if (!active) return
@@ -84,6 +87,7 @@ export default function FixturePage() {
           eventId="1"
           auth={false}
           readAttributionFromUrl={false}
+          initialCurrency={currencyExercise ? 'EUR' : undefined}
           collectTicketHolders={holderExercise}
           collectHolderContact={false}
           requireEmailConfirmation={false}
@@ -100,10 +104,24 @@ export default function FixturePage() {
     {holderExercise && <p>For this holder exercise, start with Demo Buyer, then change the buyer's first name to Sample after editing the ticket selection.</p>}
     {ownerExercise && runtime && <section aria-label="Fixture session controls">
       <p>Fictional session {fixtureOwner} is selected.</p>
-      <button type="button" onClick={() => {
+      <button type="button" disabled={switchingOwner} onClick={async () => {
         const next = fixtureOwner === 'A' ? 'B' : 'A'
-        runtime.storage.setItem('tf_auth_guest_token', 'fixture-guest-session-' + next)
-        setFixtureOwner(next)
+        setSwitchingOwner(true)
+        try {
+          if (currencyExercise) {
+            const response = await fetch('/api/__fixture/currency-owner', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ owner: next }),
+            })
+            if (!response.ok) throw new Error('Fixture session change failed')
+          }
+          runtime.storage.setItem('tf_auth_guest_token', 'fixture-guest-session-' + next)
+          setFixtureOwner(next)
+        } catch {
+          setError('The simulated session could not be changed. Reload the fixture to try again.')
+        } finally {
+          setSwitchingOwner(false)
+        }
       }}>Switch fictional session</button>
     </section>}
     {checkout}

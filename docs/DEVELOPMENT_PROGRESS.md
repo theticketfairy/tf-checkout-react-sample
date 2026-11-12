@@ -1,5 +1,13 @@
 # Development progress
 
+## 2026-11-12: fictional currency-session fixture
+
+An opt-in loopback fixture now exposes two fictional sessions and USD/EUR
+currency responses. It records only the session label and requested currency,
+so the central browser journey can verify that a new buyer receives the
+quick-buy currency without creating an order. The 27 sample contract checks
+pass. This fixture does not establish live pricing or buyer isolation.
+
 ## 2026-11-12: free-registration fixture response
 
 The fictional completion endpoint now returns the original fixture order hash

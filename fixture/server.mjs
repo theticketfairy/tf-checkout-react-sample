@@ -12,6 +12,7 @@ const fixture = newFixtureState({
   withConsentCheck: process.env.TF_SAMPLE_FIXTURE_CONSENT === '1',
   withHolderCheck: process.env.TF_SAMPLE_FIXTURE_HOLDERS === '1',
   withOwnerCheck: process.env.TF_SAMPLE_FIXTURE_OWNER === '1',
+  withCurrencyCheck: process.env.TF_SAMPLE_FIXTURE_CURRENCY === '1',
 })
 const holdAddOn = process.env.TF_SAMPLE_FIXTURE_HOLD_ADDON === '1'
 let releaseHeldAddOn = null
@@ -40,7 +41,9 @@ function reply(res, status, body) {
   res.writeHead(status, {
     ...headers,
     'Content-Type': 'application/json',
-    'Authorization-Guest': 'fixture-guest-0000000000000001',
+    'Authorization-Guest': fixture.currencyCheckEnabled
+      ? 'fixture-guest-session-' + fixture.currencyOwner
+      : 'fixture-guest-0000000000000001',
   })
   res.end(JSON.stringify(body))
 }

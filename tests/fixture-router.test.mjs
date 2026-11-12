@@ -69,6 +69,24 @@ test('the session exercise counts reservations without storing buyer information
   assert.equal(JSON.stringify(state).includes('demo@example.test'), false)
 })
 
+test('the currency exercise keeps fictional sessions separate', () => {
+  const state = newFixtureState({ withCurrencyCheck: true })
+  const change = (code) => fixtureRoute('POST', '/api/v1/event/1/currency', {
+    data: { attributes: code ? { currency: code } : {} },
+  }, state)
+  assert.equal(change('EUR').body.data.attributes.currency, 'EUR')
+  assert.equal(change('USD').body.data.attributes.currency, 'USD')
+  assert.equal(fixtureRoute('POST', '/api/__fixture/currency-owner', { owner: 'B' }, state).status, 200)
+  assert.equal(fixtureRoute('POST', '/api/v1/event/1/sdk-session', null, state).body.data.attributes.guestToken, 'fixture-guest-session-B')
+  assert.equal(change('EUR').body.data.attributes.currency, 'EUR')
+  assert.deepEqual(state.currencyRequests, [
+    { owner: 'A', code: 'EUR' }, { owner: 'A', code: 'USD' }, { owner: 'B', code: 'EUR' },
+  ])
+  assert.equal(change('GBP').status, 422)
+  assert.equal(fixtureRoute('POST', '/api/__fixture/currency-owner', { owner: 'other' }, state).status, 422)
+  assert.equal(fixtureRoute('POST', '/api/__fixture/currency-owner', { owner: 'B' }, newFixtureState()).status, 404)
+})
+
 test('rejects provider routes, real events, and order attempts before a cart', () => {
   const state = newFixtureState()
   for (const [method, path] of [

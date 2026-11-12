@@ -5,7 +5,7 @@ const reject = (status, message) => ({ status, body: { error: true, message } })
 const pathWithoutTrailingSlash = (path) => path.replace(/\/+$/, '') || '/'
 const ticketId = 'fixture-free-ticket'
 
-export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false } = {}) {
+export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false, withCurrencyCheck = false } = {}) {
   const state = { quantity: 0, orderCreated: false, completed: false, orderAttempts: 0, completions: 0 }
   if (withAddOn) Object.assign(state, {
     addOnEnabled: true, addOnQuantity: 0, addOnPending: false,
@@ -15,6 +15,9 @@ export function newFixtureState({ withAddOn = false, withConsentCheck = false, w
   if (withHolderCheck || withOwnerCheck) state.cartReservations = 0
   if (withHolderCheck) Object.assign(state, { holderCheckEnabled: true, holderMatchesUpdatedBuyer: null })
   if (withOwnerCheck) state.ownerCheckEnabled = true
+  if (withCurrencyCheck) Object.assign(state, {
+    currencyCheckEnabled: true, currencyOwner: 'A', currencyCode: 'USD', currencyRequests: [],
+  })
   return state
 }
 
@@ -41,10 +44,16 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt) {
   // Synthetic counters make it possible to verify the journey independently of
   // the rendered confirmation. No buyer data or real order exists here.
   if (method === 'GET' && path === '/api/__fixture/status') return ok({ ...state })
+  if (method === 'POST' && path === '/api/__fixture/currency-owner' && state.currencyCheckEnabled) {
+    if (!['A', 'B'].includes(body?.owner)) return reject(422, 'Unknown simulated session.')
+    state.currencyOwner = body.owner
+    state.currencyCode = 'USD'
+    return ok({ owner: state.currencyOwner })
+  }
   if (method === 'GET' && path === '/api/v1/event/1') {
     return ok({
       name: 'Fixture Festival (simulation)', slug: 'fixture-festival',
-      currency: { currency: 'USD', symbol: '$', decimal_places: 2 },
+      currency: { currency: state.currencyCode || 'USD', symbol: '$', decimal_places: 2 },
       allowMultipleTicketTypePurchases: false,
     })
   }
@@ -54,7 +63,7 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt) {
         [ticketId]: {
           id: ticketId, selectionKey: 'event:1:ticket:1', isRegularTicket: true,
           displayName: 'Simulated free ticket', optionName: 'fixture-ticket-type',
-          price: 0, basePrice: 0, priceCurrency: 'USD', priceSymbol: '$',
+          price: 0, basePrice: 0, priceCurrency: state.currencyCode || 'USD', priceSymbol: '$',
           feeIncluded: true, salesStarted: true, salesEnded: false,
           soldOut: false, minQuantity: 1, maxQuantity: 4, multiplier: 1,
           allowDirectPurchase: true,
@@ -64,7 +73,9 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt) {
   }
   if (method === 'POST' && path === '/api/v1/event/1/sdk-session') {
     return ok({
-      guestToken: 'fixture-guest-0000000000000001',
+      guestToken: state.currencyCheckEnabled
+        ? 'fixture-guest-session-' + state.currencyOwner
+        : 'fixture-guest-0000000000000001',
       seatGrant: 'sdk-seat1.' + (Math.floor(Date.now() / 1000) + 1200) + '.' + 'a'.repeat(64),
       expiresAt: Date.now() + 1200000,
     })
@@ -73,6 +84,16 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt) {
     return ok({ authenticated: false, twoFactorRequired: false, smsAvailable: false, profile: null })
   }
   if (method === 'POST' && path === '/api/v1/event/1/currency') {
+    if (state.currencyCheckEnabled) {
+      const requested = body?.data?.attributes?.currency
+      if (requested !== undefined && !['USD', 'EUR'].includes(requested))
+        return reject(422, 'Unknown simulated currency.')
+      if (requested) state.currencyCode = requested
+      state.currencyRequests.push({ owner: state.currencyOwner, code: requested ?? null })
+      return ok({ currency: state.currencyCode, symbol: '$', default: 'USD', available: [
+        { code: 'USD', name: 'US dollar' }, { code: 'EUR', name: 'Euro' },
+      ] })
+    }
     return ok({ currency: 'USD', symbol: '$', default: 'USD', available: [] })
   }
   if (method === 'POST' && path === '/api/v1/event/1/add-to-cart') {
