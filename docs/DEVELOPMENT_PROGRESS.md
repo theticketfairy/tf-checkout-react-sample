@@ -11,8 +11,9 @@ bundle-purchase attempts. The SDK archive SHA-256 was
 The sample source matched the recorded fixture commit; dependencies were reused
 locally. A subsequent independent review found that mounting the guarded layout
 with an unobservable storage adapter can block an unrelated standalone bundle
-flow. The candidate remains held; this run does not qualify its final package,
-real accounts, payments, inventory or recovery.
+flow. The fixture is now integrated here, and its 28 contract checks pass. The
+SDK candidate remains held; this run does not qualify its final package, real
+accounts, payments, inventory or recovery.
 
 ## 2026-11-12: bundle draft and dependency follow-up
 
@@ -22,8 +23,8 @@ draft. The Luna/high run `01a1cf6d-e462-702c-abf7-0bf75a7ffc0a` observed the
 old buyer fields disappear after each switch, with no order or bundle purchase
 attempts. Independent review subsequently found a standalone bundle reset
 regression and an unobservable-storage buyer switch that still require fixes.
-The candidate and expanded fixture have not been integrated into this branch,
-and the run does not qualify real accounts, provider behavior or recovery.
+The SDK candidate has not been integrated into this branch, and the run does
+not qualify real accounts, provider behavior or recovery.
 
 A metadata-only strict npm experiment on Gatsby 5.16.1 tried overriding its
 ESLint configuration and ESLint to newer major versions. It then encountered
