@@ -1,5 +1,19 @@
 # Development progress
 
+## 2026-11-12: current central fixture run
+
+The fictional currency and bundle journey passed on the current central test
+branch (`223371f45`), using sample fixture `e8ca250` and unpublished SDK
+`2e0f809`. Run `01a1cf85-b4db-797f-a9f2-03d80d6cf09a` used GPT-6 Luna/high;
+the fixture recorded A/EUR, A/USD and B/EUR requests with zero order and
+bundle-purchase attempts. The SDK archive SHA-256 was
+`718b382a83f9ff6877148c223312b88edfcc02d3189ec036951b836a927822cbe825`.
+The sample source matched the recorded fixture commit; dependencies were reused
+locally. A subsequent independent review found that mounting the guarded layout
+with an unobservable storage adapter can block an unrelated standalone bundle
+flow. The candidate remains held; this run does not qualify its final package,
+real accounts, payments, inventory or recovery.
+
 ## 2026-11-12: bundle draft and dependency follow-up
 
 A separate fictional sample fixture (`e8ca250`) and central journey
