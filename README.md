@@ -154,7 +154,10 @@ A separate Luna/high Chromium run on 12 November 2026 completed the same
 fictional checkout with the published beta.30 archive; the fixture recorded one
 order attempt and one completion. That run used a diagnostic dependency overlay
 and does not verify beta.31. A separate clean frozen Yarn installation and
-Gatsby build passed with beta.31 and Node.js 20.20.2.
+Gatsby build passed with beta.31 and Node.js 20.20.2. A Luna/high Chromium
+journey then completed one fictional free checkout with that installed package;
+the fixture counted one order attempt and one completion. It did not contact a
+payment provider or issue a ticket.
 The selector detects the planned ready-made single-page, progressive and
 accordion exports and keeps them unavailable until a release includes them.
 

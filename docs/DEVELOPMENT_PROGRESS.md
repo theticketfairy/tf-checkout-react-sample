@@ -8,11 +8,13 @@ verified against the trusted CircleCI artifacts. This release changes docs and
 version metadata only; its runtime matches beta.30.
 
 A clean Yarn Classic frozen installation, Gatsby build and all 29 sample
-contract tests passed on Node 20.20.2. Gatsby and the seat renderer still report
-the documented peer warnings. The earlier fictional beta.30 browser run does
-not by itself verify the beta.31 package or live checkout. Original account,
-resale and real-event payment routes remain held pending their ownership and
-recovery contracts.
+contract tests passed on Node 20.20.2. A source-bound Luna/high Chromium run
+`01a1cfe2-c999-7dd4-9b3d-c633f6ffac0a` then passed the fictional embedded
+free checkout with sample `e6dc417`, central `e169c9b1` and the published
+beta.31 archive. The fixture counted one order and one completion; it did not
+contact a provider or issue a ticket. Gatsby and the seat renderer still report
+the documented peer warnings. Original account, resale and real-event payment
+routes remain held pending their ownership and recovery contracts.
 
 ## 2026-11-12: layout lifecycle follow-up
 
