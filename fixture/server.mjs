@@ -1,6 +1,6 @@
 // Loopback-only simulator and Gatsby development proxy. No upstream API proxy.
 import http from 'node:http'
-import { fixtureRoute, newFixtureState, observeBundleAttempt, observeOrderAttempt } from './router.mjs'
+import { fixtureRoute, newFixtureState, observeBundleAttempt, observeOrderAttempt, observeRsvpAttempt } from './router.mjs'
 import {
   FIXTURE_HOST as host, FIXTURE_PORT as port, FIXTURE_ORIGIN as origin,
   FIXTURE_CSP as csp, validFixtureRequest, isFixtureEndpoint, localGatsbyRedirect,
@@ -15,10 +15,38 @@ const fixture = newFixtureState({
   withCurrencyCheck: process.env.TF_SAMPLE_FIXTURE_CURRENCY === '1',
   withBundleCheck: process.env.TF_SAMPLE_FIXTURE_BUNDLE === '1',
   withOrderHold: process.env.TF_SAMPLE_FIXTURE_HOLD_ORDER === '1',
+  withRsvp: process.env.TF_SAMPLE_FIXTURE_RSVP === '1',
+  withRsvpHold: process.env.TF_SAMPLE_FIXTURE_HOLD_RSVP === '1',
 })
 const holdAddOn = process.env.TF_SAMPLE_FIXTURE_HOLD_ADDON === '1'
 let releaseHeldAddOn = null
 let releaseHeldOrder = null
+let releaseHeldRsvp = null
+
+function waitForRsvpRelease(response) {
+  return new Promise((resolve) => {
+    fixture.rsvpHeld = true
+    const timer = setTimeout(() => {
+      releaseHeldRsvp = null
+      fixture.rsvpHeld = false
+      resolve(false)
+    }, 90000)
+    releaseHeldRsvp = () => {
+      clearTimeout(timer)
+      releaseHeldRsvp = null
+      fixture.rsvpHeld = false
+      if (response.destroyed || response.writableEnded) {
+        fixture.rsvpResponseClosedBeforeRelease = true
+        resolve(false)
+        return false
+      }
+      fixture.rsvpResponseOpenAtRelease = true
+      fixture.rsvpResponseReleased = true
+      resolve(true)
+      return true
+    }
+  })
+}
 
 function waitForAddOnRelease() {
   return new Promise((resolve) => {
@@ -135,7 +163,22 @@ const server = http.createServer(async (req, res) => {
   const observedBundleAttempt = req.method === 'POST' &&
     url.pathname.replace(/\/+$/, '') === '/api/v1/event/1/bundles/purchase'
     ? observeBundleAttempt(fixture) : undefined
+  const observedRsvpAttempt = req.method === 'POST' &&
+    /^\/api\/v1\/event\/[12]\/send-rsvp-info\/?$/.test(url.pathname)
+    ? observeRsvpAttempt(fixture) : undefined
   try {
+    if (req.method === 'POST' && url.pathname === '/api/__fixture/release-rsvp') {
+      if (!fixture.rsvpHoldEnabled || !releaseHeldRsvp) {
+        reply(res, 409, { error: true, message: 'No simulated RSVP response is held.' })
+        return
+      }
+      if (!releaseHeldRsvp()) {
+        reply(res, 409, { error: true, message: 'The simulated RSVP connection closed before release.' })
+        return
+      }
+      reply(res, 200, { released: true })
+      return
+    }
     if (req.method === 'POST' && url.pathname === '/api/__fixture/release-add-on') {
       if (!holdAddOn || !releaseHeldAddOn) {
         reply(res, 409, { error: true, message: 'No simulated add-on save is held.' })
@@ -155,8 +198,28 @@ const server = http.createServer(async (req, res) => {
       return
     }
     const body = req.method === 'POST' ? await readBody(req) : null
-    const result = fixtureRoute(req.method || '', url.pathname, body, fixture, observedAttempt, observedBundleAttempt)
+    const result = fixtureRoute(req.method || '', url.pathname, body, fixture, observedAttempt, observedBundleAttempt, observedRsvpAttempt)
     if (!result) { reply(res, 404, { error: true, message: 'Unknown fixture route.' }); return }
+    const holdRsvpResponse = fixture.rsvpHoldEnabled && observedRsvpAttempt &&
+      url.pathname.replace(/\/+$/, '') === '/api/v1/event/1/send-rsvp-info' && result.status === 200
+    if (holdRsvpResponse) {
+      if (releaseHeldRsvp) {
+        reply(res, 409, { error: true, message: 'A simulated RSVP response is already held.' })
+        return
+      }
+      if (res.destroyed) {
+        fixture.rsvpResponseClosed = true
+        fixture.rsvpResponseClosedBeforeRelease = true
+      } else res.once('close', () => {
+        fixture.rsvpResponseClosed = true
+        if (!fixture.rsvpResponseReleased) fixture.rsvpResponseClosedBeforeRelease = true
+      })
+      if (!await waitForRsvpRelease(res)) {
+        if (!res.destroyed) reply(res, 504, { error: true, message: 'The simulated RSVP response timed out.' }, false)
+        return
+      }
+      res.on('finish', () => { fixture.rsvpResponseFinished = true })
+    }
     const holdOrderResponse = fixture.orderHoldEnabled && observedAttempt && result.status === 200
     if (holdOrderResponse) {
       if (releaseHeldOrder) {
@@ -181,7 +244,8 @@ const server = http.createServer(async (req, res) => {
       await new Promise((resolve) => setTimeout(resolve, result.delayMs))
     }
     result.complete?.()
-    reply(res, result.status, result.body, !holdOrderResponse)
+    if (holdRsvpResponse && res.destroyed) return
+    reply(res, result.status, result.body, !holdOrderResponse && !holdRsvpResponse)
   } catch {
     if (!res.headersSent && !res.destroyed) reply(res, 400, { error: true, message: 'Invalid fixture request.' })
   }

@@ -47,6 +47,40 @@ A repeated clean-source build logged Node 20.20.2, Yarn 1.22.22 and the candidat
 lock hash before succeeding; its log SHA-256 is
 `a149beae1f325c7174201bedbcabe15bc275e5e5602f17ad65a17aebfabc0cfb`.
 
+## 2026-11-12: RSVP fixture candidate
+
+An opt-in loopback fixture and sample page exercise the unpublished React RSVP
+form with one fictional email. The router counts attempts before body parsing,
+rejects other email values, and can simulate a confirmed or interrupted
+response. It never sends email or stores the address. A Luna/high Chromium run
+`01a1d011-0730-78e0-bcb1-74d6704416a9` passed on sample `a17148c`, central
+`9c70194a4` and SDK `88f6c9c`, recording one confirmed and one interrupted
+fictional attempt. The local candidate package SHA-256 was
+`5793a8589dc4374c8eda451dbd41630dde511a5cc6be683ad12573a09a38bbd8`;
+all 271 installed members matched it. Dependencies were reused via an isolated
+overlay. An earlier run failed while the page was still loading and remains
+failed. This is not production, native, event-eligibility or durable-recovery
+acceptance.
+
+A follow-up fixture can hold a fictional RSVP response while the agent
+switches away from its event and returns. Its local release control is guarded
+by the opt-in fixture and cannot send email. The held-response Luna/high run
+`01a1d01a-e3b8-7e92-a712-9503c66ffb14` passed with SDK `b654327`, sample
+`1a98c8f` and central `875654c23`. It recorded one fictional RSVP attempt and
+a released response; the agent saw an empty field on the other event and
+uncertainty after returning. The candidate archive SHA-256 was
+`4b05d99915d67df8b3e08ee79dca231a6746b1f91146452df6e75e40e1981321`.
+That earlier test did not prove the connection was still open before release.
+The strengthened Luna/high run `01a1d030-8867-753f-bb63-607c1f2a4370` did:
+the fictional client was connected at release and its response finished.
+
+The cross-session run `01a1d04e-2158-724a-b3a9-65fa036402f2` failed because
+Gatsby served a stale SDK bundle. After the task-owned cache was moved aside,
+run `01a1d054-51bf-7041-b474-cde241ef6499` passed with SDK `e624a4a`, sample
+`a602c65` and central suite `0b48ec8a4`. The served SDK source matched the
+installed candidate, and the fixture recorded one RSVP attempt across a
+session reset. It does not establish real delivery or backend idempotency.
+
 ## 2026-11-12: published beta.31 SDK
 
 The sample now pins the published `tf-checkout-react@2.0.0-beta.31` archive.
