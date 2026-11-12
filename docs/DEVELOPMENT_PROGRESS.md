@@ -3,9 +3,16 @@
 ## 2026-11-12: current SDK pin
 
 The sample manifest now pins the latest published shared-core React SDK,
-`2.0.0-beta.30`. The historical beta.28 fixture runs below remain evidence for
-their original package only. A clean dependency resolution, a fresh sample
-build and source-bound fixture run against beta.30 are still required.
+`2.0.0-beta.30`. Luna/high run `01a1cefc-4aa6-7c2b-8694-921a97ed2c55`
+completed one fictional free order against sample source `058ca83` and central
+test source `0373b2ad6`; the fixture recorded one order attempt and one
+completion. The installed SDK was the published beta.30 archive, SHA-256
+`7686b6ad53a7a792abb8e62463f939d65b8f2d09ddee11c4511e14457fcc8536`.
+The run used a clean source copy and borrowed diagnostic dependencies, not a
+clean install or lockfile. Real payments, ticket issuance, account flows and
+recovery were not tested. The historical beta.28 runs below remain evidence for
+their original package only. A clean dependency resolution and release build
+are still required.
 
 ## 2026-11-06 UTC: separate Vite experiment
 

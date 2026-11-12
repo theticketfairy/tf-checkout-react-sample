@@ -140,7 +140,10 @@ fixture and exact-origin browser guard on 6 November 2026 UTC. The fixture's
 independent counters recorded one order request and one completion. This
 verifies that fictional path only. It does not issue a real ticket or verify a
 payment provider, a seat map, account journeys or recovery after an interruption.
-The sample now pins beta.30; that earlier run is not evidence for the new pin.
+The sample now pins beta.30. A separate Luna/high Chromium run on 12 November
+2026 completed the same fictional checkout with the published beta.30 archive;
+the fixture recorded one order attempt and one completion. The run used a
+diagnostic dependency overlay, so a clean installation remains unverified.
 The selector detects the planned ready-made single-page, progressive and
 accordion exports and keeps them unavailable until a release includes them.
 
