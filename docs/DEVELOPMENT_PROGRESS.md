@@ -8,8 +8,26 @@ so the central browser journey can verify that a new buyer receives the
 quick-buy currency without creating an order. The 27 sample contract checks
 pass. The first Luna/high browser run failed: after switching from fictional
 session A to B, the page still showed USD and the fixture recorded no B
-currency request. The SDK owner transition is under investigation. This
-fixture does not establish live pricing or buyer isolation.
+currency request. A later run against SDK candidate `2a3f1b9` passed that
+specific journey (`01a1cf4e-2780-72e7-a702-a1820e87858f`), recording A/EUR,
+A/USD and B/EUR with no order attempts. Independent review then found that an
+unsent bundle draft can survive the buyer switch and be submitted under the new
+guest. The SDK fix remains under review; this fixture does not yet cover that
+bundle case or establish live pricing and buyer isolation.
+
+## 2026-11-12: candidate package installation check
+
+In a clean copy of sample `50af5ae`, a local unpublished SDK archive with the
+bundled seat renderer installed with ordinary npm resolution on Node 20.20.2.
+The sample built and all 27 contract checks passed. The SDK archive SHA-256 was
+`ac313b167ec52a8e713b60dfea9d055d33d7325f5a26b8ef73f8448a7d5d671b`;
+it used an existing local build and is not a release artifact. npm reported
+Gatsby peer overrides. Strict npm resolution still fails in Gatsby 5.16.1
+because its ESLint plugin and `eslint-config-react-app` peer ranges conflict.
+Testing Gatsby 5.6.1 did not resolve strict installation: its experimental
+React server renderer requires a different React version. The checked-in Yarn
+lockfile remains the documented install; these checks do not qualify real
+checkout, seating, payments or the unpublished SDK.
 
 ## 2026-11-12: free-registration fixture response
 
