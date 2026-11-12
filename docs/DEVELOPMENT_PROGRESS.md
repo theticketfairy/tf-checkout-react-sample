@@ -81,7 +81,8 @@ run `01a1d054-51bf-7041-b474-cde241ef6499` passed with SDK `e624a4a`, sample
 installed candidate, and the fixture recorded one RSVP attempt across a
 session reset. It does not establish real delivery or backend idempotency.
 The fixture is merged into local sample revision `de33240`; its contract suite
-passed 30 tests with the opt-in socket test skipped in that run. The integrated
+passed 30 tests with the opt-in socket test skipped in that run. The socket
+test then passed separately with its local fixture enabled. The integrated
 sample and final SDK candidate still need their own source-bound browser run.
 
 ## 2026-11-12: published beta.31 SDK
