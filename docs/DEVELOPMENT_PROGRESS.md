@@ -1,5 +1,22 @@
 # Development progress
 
+## 2026-11-12: bundle draft and dependency follow-up
+
+A separate fictional sample fixture (`e8ca250`) and central journey
+(`8d7833b`) exercised a candidate SDK with two buyer sessions and a bundle
+draft. The Luna/high run `01a1cf6d-e462-702c-abf7-0bf75a7ffc0a` observed the
+old buyer fields disappear after each switch, with no order or bundle purchase
+attempts. Independent review subsequently found a standalone bundle reset
+regression and an unobservable-storage buyer switch that still require fixes.
+The candidate and expanded fixture have not been integrated into this branch,
+and the run does not qualify real accounts, provider behavior or recovery.
+
+A metadata-only strict npm experiment on Gatsby 5.16.1 tried overriding its
+ESLint configuration and ESLint to newer major versions. It then encountered
+the experimental React server renderer's incompatible React peer. Those
+overrides cross Gatsby's declared dependency ranges and were not adopted; the
+documented Yarn Classic installation remains the verified path.
+
 ## 2026-11-12: fictional currency-session fixture
 
 An opt-in loopback fixture now exposes two fictional sessions and USD/EUR
