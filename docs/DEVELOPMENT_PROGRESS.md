@@ -17,6 +17,12 @@ clean sample and central source `aa6da4575`, completed one fictional free order;
 the fixture recorded one order and one completion. The report SHA-256 is
 `72e15d55a33740a2108637c78a6c6d6fe520f962c29106e623a49cc76acbf1ab`.
 It does not establish real payment, issuance, seating or account behavior.
+The separate route-navigation run `01a1d000-88f6-7a6d-a526-d99404e7e4a4`
+reached the existing migration notices but failed its final 404 assertion:
+Gatsby's development server showed its own diagnostic 404 instead of the
+sample's built 404 page. The failed report SHA-256 is
+`6d6ee9f55d9a0de4a25435f056b264ad6a9c25e03e3af8ee3208fe562c4b8c41`.
+The production-preview route check remains outstanding.
 
 A Yarn dependency audit changed from 29 high and 11 moderate findings to 18
 high and 7 moderate; the remaining findings include `sharp`,
