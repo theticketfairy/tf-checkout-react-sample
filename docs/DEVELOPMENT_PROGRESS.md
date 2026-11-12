@@ -16,6 +16,13 @@ failed Luna/high run `01a1cfbb-d035-79ed-ab28-1595ee7b2962`, using sample
 `3d7a7dc` and central `2f8715bb8`. The fictional service counted a review and
 free completion after the switch; the test expected neither.
 
+The corrected candidate `7b77039` passed that in-flight fixture in Luna/high
+run `01a1cfd1-8187-7cb5-8691-892ca5a4a786`, with sample `ccbd0c4` and central
+`c2c3e9d78`. The A response finished after B was selected, with no review,
+free completion or completion screen. Separate post-completion receipt and
+manual verification findings remain under repair; this is not real-provider or
+account acceptance.
+
 ## 2026-11-12: bundle boundary follow-up
 
 An unpublished SDK follow-up (`55d435f`) passed the fictional session-switch
