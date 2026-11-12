@@ -1,6 +1,6 @@
 # Account, orders and resale integration
 
-The old sample used 1.x account and resale containers. Beta.28 exposes
+The old sample used 1.x account and resale containers. Beta.30 exposes
 headless account and resale APIs, but this draft does **not** enable those routes.
 The known ambient-cookie isolation issue in shared PR #191 can leave a prior
 buyer's state and actions alive after the browser's account cookie changes
@@ -21,7 +21,7 @@ examples as a security boundary.
 
 The first-party account journey requires `accountAuth: true` and
 `cookieAuth: true` in the **one** initial SDK configuration, an authorized
-backend and a supported sign-in flow. In beta.28, `accountAuth: true` changes
+backend and a supported sign-in flow. In beta.30, `accountAuth: true` changes
 `useAuthFlow` away from checkout-scoped authentication. Do not enable it
 globally just to demonstrate private screens on a public checkout origin, and
 do not reconfigure the same SDK singleton during an active checkout. `AuthModal`'s `onAuthenticated` is for the
@@ -32,13 +32,13 @@ A third-party host needs an explicitly approved account integration.
 Handle sign-out, an expired session, two-factor and account-completion
 challenges, buyer switches, 401/403 responses and stale in-flight operations.
 Keep private query caches isolated by the confirmed buyer and clear/retire them
-when authority changes. Beta.28's `hooks.useAuthSession()` reports SDK session
+when authority changes. Beta.30's `hooks.useAuthSession()` reports SDK session
 state, but an ambient browser cookie can change without producing that SDK
 notification. Do not use it as the sole authorization test.
 
 ## Orders and tickets
 
-With the boundary above enforced, the beta.28 SDK provides:
+With the boundary above enforced, the beta.30 SDK provides:
 
 ```js
 const envelope = await ttf.orders.list({ page: 1, limit: 10 })
@@ -84,7 +84,7 @@ untrusted URL.
 
 The form must show the applicable resale terms and collect the recipient's
 details for a friend sale. Do not retry a mutation solely because a request
-timed out. In beta.28, a retained `state.submitted` means the hook is checking
+timed out. In beta.30, a retained `state.submitted` means the hook is checking
 the listing before any further change; handle unresolved status and support
 explicitly. Server-side ownership and CSRF are still required. Qualify
 interruption, retry, account switching and the PR #191 cookie race before
@@ -106,7 +106,7 @@ session**, for example after an approved resale acceptance flow:
 ```
 
 This component neither accepts an arbitrary cart ID nor creates the resale
-cart. The old `TicketResaleContainer` is not a 2.x drop-in. Beta.28 exposes low-level `ttf.resale.process` and `ttf.resale.decline`
+cart. The old `TicketResaleContainer` is not a 2.x drop-in. Beta.30 exposes low-level `ttf.resale.process` and `ttf.resale.decline`
 calls. The previous container used an invitation hash, processed or declined
 it, and continued to billing using the returned event and add-on flags. This
 sample has not established the current ownership, uncertainty and same-session
@@ -117,5 +117,5 @@ enabling it. An order result or provider redirect alone is not confirmation of
 settlement.
 
 The pinned
-[beta.28 SDK guide](https://www.npmjs.com/package/tf-checkout-react/v/2.0.0-beta.28)
+[beta.30 SDK guide](https://www.npmjs.com/package/tf-checkout-react/v/2.0.0-beta.30)
 describes the supported React components, hooks and session contracts.

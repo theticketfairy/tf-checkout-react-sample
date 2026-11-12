@@ -4,10 +4,10 @@ The sample demonstrates complete layouts exported by the SDK. A host using
 `EmbeddedCheckout` does not have to assemble ticket selection, buyer details,
 waivers and payment sections itself.
 
-Beta.28 currently exports `EmbeddedCheckout` for a complete event checkout and
+Beta.30 currently exports `EmbeddedCheckout` for a complete event checkout and
 `ResumedCheckout` for a cart already created in the same session. The
 `SinglePageCheckout`, `ProgressiveCheckout` and `AccordionCheckout` exports are
-being prepared in an SDK draft; they are **not** in the published beta.28
+being prepared in an SDK draft; they are **not** in the published beta.30
 package. The local simulator detects whether each export exists and disables
 unavailable options.
 
@@ -62,9 +62,9 @@ setup with a fictional free event and memory storage.
 ## Preview the upcoming layouts
 
 The following is a **source-candidate example**, not an import available from
-published beta.28. It illustrates how the new layouts can be selected without
+published beta.30. It illustrates how the new layouts can be selected without
 manually wiring individual checkout sections. Use the fictional local fixture
-until the SDK release and payment-recovery checks are complete. The beta.28
+until the SDK release and payment-recovery checks are complete. The beta.30
 cookie-based setup above is not a supported setup for these draft layouts:
 their reservation guard cannot establish ownership of ambient browser cookies
 or the default unobservable storage adapter.
@@ -138,7 +138,7 @@ and documentation together and verify the exact published package.
 ## Original routes
 
 The 1.x sample split ticket selection, billing, payment and confirmation over
-`/events/[slug]` and `/billing/*`. The existing beta.28 `onViewChange` reports
+`/events/[slug]` and `/billing/*`. The existing beta.30 `onViewChange` reports
 only `tickets`, `seats` and `checkout`, so it cannot map billing and payment
 to separate URL states. A guarded step navigation contract is being evaluated
 in the SDK; its props, Back/Edit behavior and availability are not yet fixed.
@@ -150,6 +150,6 @@ authoritative recovery contract exists.
 create a resale cart. See [account and resale](account-and-resale.md).
 
 All layouts require the durable payment-status and recovery work listed in the
-README before live payment. The [published beta.28 guide](https://www.npmjs.com/package/tf-checkout-react/v/2.0.0-beta.28)
+README before live payment. The [published beta.30 guide](https://www.npmjs.com/package/tf-checkout-react/v/2.0.0-beta.30)
 documents the currently available components; do not copy unreleased exports
 into an integration until a new SDK release includes them.

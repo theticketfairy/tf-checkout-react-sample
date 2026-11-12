@@ -1,7 +1,7 @@
 # Ticket Fairy React checkout sample
 
 This Gatsby sample is being migrated from the 1.x containers to the published
-shared-core `tf-checkout-react@2.0.0-beta.28`. It demonstrates public browser
+shared-core `tf-checkout-react@2.0.0-beta.30`. It demonstrates public browser
 configuration, an operator-confirmed test event, the current `EmbeddedCheckout`
 wiring, and the route changes needed for a 2.x integration.
 
@@ -12,8 +12,8 @@ requirements.
 
 **Real-event payment is deliberately disabled in this draft.** The localhost
 fixture can render a simulated free checkout; it cannot charge or issue real
-tickets. Beta.28 can
-leave a payment button available after an ambiguous result, and recovery across
+tickets. The earlier beta.28 evaluation found that a payment button could
+remain available after an ambiguous result. Recovery across
 a full-page return, reload or navigation has not been established here. The
 sample also lacks durable authoritative order reconciliation. An origin-local
 marker and a test-mode acknowledgement do not make a payment retry safe. Do not
@@ -134,12 +134,13 @@ Fairy marketing boolean separately. A local agent-driven
 run verified that accepting privacy alone left that boolean false. This is a
 client-side check, not a durable server-side record of privacy consent.
 
-The fixture uses the actual published beta.28 `EmbeddedCheckout`. A TesterArmy
+An earlier fixture run used the published beta.28 `EmbeddedCheckout`. A TesterArmy
 GPT-6 Luna/high Chromium journey completed one free order with the strengthened
 fixture and exact-origin browser guard on 6 November 2026 UTC. The fixture's
 independent counters recorded one order request and one completion. This
 verifies that fictional path only. It does not issue a real ticket or verify a
 payment provider, a seat map, account journeys or recovery after an interruption.
+The sample now pins beta.30; that earlier run is not evidence for the new pin.
 The selector detects the planned ready-made single-page, progressive and
 accordion exports and keeps them unavailable until a release includes them.
 
@@ -195,7 +196,7 @@ sample calls `ttf.events.info(eventId)`. That SDK
 call can create or renew an event-scoped session. It compares the returned slug
 and requires a nonempty name, then displays both for the operator to inspect.
 
-The beta.28 event-info facade does not expose an independently returned ID.
+The beta.30 event-info facade does not expose an independently returned ID.
 Even `events.details().id` can be a fallback to the requested ID when the
 server omits one. Matching the slug and inspecting the name helps an operator
 check the configured ID; it is not independent proof of the ID or payment
@@ -257,7 +258,7 @@ handle idempotency and interrupted attempts; complete identity verification;
 and securely deliver any pending voucher after validating its provider URL.
 Do not log order hashes, voucher links, session tokens or buyer/payment data.
 
-Beta.28's Stripe Payment Element can return to the current page with
+The Stripe Payment Element can return to the current page with
 `payment_return=true` after a full-page navigation. That reload discards this
 sample's in-memory result; the sample does not reconcile the return flag.
 Popup payment rails can return to Ticket Fairy's origin, which a third-party
@@ -294,7 +295,7 @@ carts from browser local storage. `ResumedCheckout` requires an existing cart
 in the same session.
 
 See the exact published
-[beta.28 React SDK documentation](https://www.npmjs.com/package/tf-checkout-react/v/2.0.0-beta.28),
+[beta.30 React SDK documentation](https://www.npmjs.com/package/tf-checkout-react/v/2.0.0-beta.30),
 including its ready-made components and composed layout recipes.
 
 ## Work remaining before release

@@ -1,5 +1,12 @@
 # Development progress
 
+## 2026-11-12: current SDK pin
+
+The sample manifest now pins the latest published shared-core React SDK,
+`2.0.0-beta.30`. The historical beta.28 fixture runs below remain evidence for
+their original package only. A clean dependency resolution, a fresh sample
+build and source-bound fixture run against beta.30 are still required.
+
 ## 2026-11-06 UTC: separate Vite experiment
 
 An isolated Vite experiment retained the sample's route paths and passed a
