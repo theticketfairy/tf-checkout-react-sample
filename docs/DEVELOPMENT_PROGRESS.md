@@ -17,8 +17,13 @@ acceptance.
 
 A follow-up fixture can hold a fictional RSVP response while the agent
 switches away from its event and returns. Its local release control is guarded
-by the opt-in fixture and cannot send email. The held-response browser
-journey has not yet been run on the revised SDK.
+by the opt-in fixture and cannot send email. The held-response Luna/high run
+`01a1d01a-e3b8-7e92-a712-9503c66ffb14` passed with SDK `b654327`, sample
+`1a98c8f` and central `875654c23`. It recorded one fictional RSVP attempt and
+a released response; the agent saw an empty field on the other event and
+uncertainty after returning. The candidate archive SHA-256 was
+`4b05d99915d67df8b3e08ee79dca231a6746b1f91146452df6e75e40e1981321`.
+The separate normal confirmation run remains bound to the earlier SDK revision.
 
 ## 2026-11-12: published beta.31 SDK
 
