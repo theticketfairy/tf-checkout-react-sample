@@ -296,9 +296,11 @@ other ready-made variants are pending the SDK update. Do not reconstruct 1.x
 carts from browser local storage. `ResumedCheckout` requires an existing cart
 in the same session.
 
-See the exact published
-[beta.30 React SDK documentation](https://www.npmjs.com/package/tf-checkout-react/v/2.0.0-beta.30),
-including its ready-made components and composed layout recipes.
+The [corrected beta.30 source guide](https://github.com/theticketfairy/tf-shared-libraries/tree/main/packages/tf-checkout-react#readme)
+describes its ready-made components and composed layout recipes (repository
+access required). The [published npm README](https://www.npmjs.com/package/tf-checkout-react/v/2.0.0-beta.30)
+still contains beta.28 labels and links; those immutable package docs need a
+new SDK release to be corrected.
 
 ## Work remaining before release
 

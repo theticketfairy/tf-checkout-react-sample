@@ -150,6 +150,7 @@ authoritative recovery contract exists.
 create a resale cart. See [account and resale](account-and-resale.md).
 
 All layouts require the durable payment-status and recovery work listed in the
-README before live payment. The [published beta.30 guide](https://www.npmjs.com/package/tf-checkout-react/v/2.0.0-beta.30)
-documents the currently available components; do not copy unreleased exports
+README before live payment. The [corrected beta.30 source guide](https://github.com/theticketfairy/tf-shared-libraries/tree/main/packages/tf-checkout-react#readme)
+describes the currently available components (repository access required). The
+published npm README still has beta.28 labels. Do not copy unreleased exports
 into an integration until a new SDK release includes them.
