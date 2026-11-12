@@ -22,13 +22,17 @@ reached the existing migration notices but failed its final 404 assertion:
 Gatsby's development server showed its own diagnostic 404 instead of the
 sample's built 404 page. The failed report SHA-256 is
 `6d6ee9f55d9a0de4a25435f056b264ad6a9c25e03e3af8ee3208fe562c4b8c41`.
-The production-preview route check remains outstanding.
+The production-preview rerun `01a1d004-8f10-7b76-bd96-c7eceb4010fc` passed
+the route and 404 navigation checks. Its report SHA-256 is
+`0ce802663606e187fd60e48f72f5c5933a4e27dcf19f6a4cd11ba15f26316526`.
+Those routes still show notices; the run does not qualify their original
+checkout, account or resale functionality.
 
 A Yarn dependency audit changed from 29 high and 11 moderate findings to 18
 high and 7 moderate; the remaining findings include `sharp`,
 `webpack-dev-middleware` and GraphQL tooling. This is not a clean audit or a
 qualification of those overrides for every Gatsby project. Independent review
-and broader sample route checks remain outstanding.
+and the original sample workflows remain outstanding.
 
 ## 2026-11-12: published beta.31 SDK
 
