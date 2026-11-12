@@ -116,6 +116,13 @@ continuity, backend reconciliation and the payment safety requirements before
 enabling it. An order result or provider redirect alone is not confirmation of
 settlement.
 
+The current shared engine also sends `is_from_resale` on the initial resume
+but omits it on an add-on reprice. The legacy pricing service uses that flag
+for invitation-specific pricing and resale discounts. Preserve it across the
+whole cart lifecycle and verify included and required add-ons before using a
+ready-made resale checkout. This is a source-level finding; the sample has not
+reproduced a customer payment issue.
+
 The legacy `POST /api/v1/ticket/:invitation_hash/process` action is a mutation:
 after validating the invitation, it removes active cart items, adds the resale
 ticket and records the resold ticket in the current session before returning
