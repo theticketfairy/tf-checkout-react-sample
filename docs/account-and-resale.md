@@ -1,6 +1,6 @@
 # Account, orders and resale integration
 
-The old sample used 1.x account and resale containers. Beta.30 exposes
+The old sample used 1.x account and resale containers. Beta.31 exposes
 headless account and resale APIs, but this draft does **not** enable those routes.
 The known ambient-cookie isolation issue in shared PR #191 can leave a prior
 buyer's state and actions alive after the browser's account cookie changes
@@ -32,7 +32,7 @@ A third-party host needs an explicitly approved account integration.
 Handle sign-out, an expired session, two-factor and account-completion
 challenges, buyer switches, 401/403 responses and stale in-flight operations.
 Keep private query caches isolated by the confirmed buyer and clear/retire them
-when authority changes. Beta.30's `hooks.useAuthSession()` reports SDK session
+when authority changes. Beta.31's `hooks.useAuthSession()` reports SDK session
 state, but an ambient browser cookie can change without producing that SDK
 notification. Do not use it as the sole authorization test.
 
@@ -106,9 +106,10 @@ session**, for example after an approved resale acceptance flow:
 ```
 
 This component neither accepts an arbitrary cart ID nor creates the resale
-cart. The old `TicketResaleContainer` is not a 2.x drop-in. Beta.30 exposes low-level `ttf.resale.process` and `ttf.resale.decline`
-calls. The previous container used an invitation hash, processed or declined
-it, and continued to billing using the returned event and add-on flags. This
+cart. The old `TicketResaleContainer` is not a 2.x drop-in. Beta.31 exposes
+low-level `ttf.resale.process` and `ttf.resale.decline` calls. The previous
+container used an invitation hash, processed or declined it, and continued to
+billing using the returned event and add-on flags. This
 sample has not established the current ownership, uncertainty and same-session
 cart handoff contracts for that journey; therefore its `/buy/resold/ticket`
 route does not pretend a cart exists or mount payment. Implement and verify that preceding flow, session
