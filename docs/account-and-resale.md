@@ -124,6 +124,14 @@ whole cart lifecycle and verify included and required add-ons before using a
 ready-made resale checkout. This is a source-level finding; the sample has not
 reproduced a customer payment issue.
 
+There are two further pricing gaps to resolve before enabling that route. When
+an invitation includes add-ons, the legacy checkout can replace the requested
+selection with the invitation's included items. The separate cart price summary
+is calculated without the resale flag. A safe ready-made flow needs the actual
+effective add-on IDs and a resale-priced summary from the server, followed by
+placement-time validation. Do not assume a displayed quote proves which items
+will be included in the order.
+
 The legacy `POST /api/v1/ticket/:invitation_hash/process` action is a mutation:
 after validating the invitation, it removes active cart items, adds the resale
 ticket and records the resold ticket in the current session before returning

@@ -1,5 +1,15 @@
 # Development progress
 
+## 2026-11-12: resale pricing contract review
+
+Source review found that the legacy resale checkout can substitute add-ons
+included with an invitation for the submitted selection. Its separate cart
+summary requests a price breakdown without resale context. The sample's resale
+buyer route therefore remains unavailable until the SDK can obtain the
+effective add-on IDs and resale-priced summary, validate them at placement,
+and reconcile interrupted invitation actions. No live resale or payment was
+tested. See [account and resale integration](account-and-resale.md).
+
 ## 2026-11-12: sample dependency follow-up
 
 Three scoped Yarn resolutions update Gatsby's `path-to-regexp` to 0.1.13,
