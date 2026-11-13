@@ -1,5 +1,13 @@
 # Development progress
 
+## 2026-11-12: local dependency drift
+
+The sample manifest and lockfile pin `tf-checkout-react@2.0.0-beta.31`, but
+the existing `node_modules` in this worktree contains beta.22. Do not use that
+installation to verify or run the current sample. The earlier beta.31 checks
+below used a separate clean frozen installation. Reinstall from the lockfile
+when there is sufficient stable disk space, then recheck the installed archive.
+
 ## 2026-11-12: resale pricing contract review
 
 Source review found that the legacy resale checkout can substitute add-ons

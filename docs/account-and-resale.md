@@ -91,6 +91,11 @@ interruption, retry, account switching and the PR #191 cookie race before
 exposing resale actions. For test runs, use only a specifically approved test
 ticket and test recipient; a test event alone does not identify a safe recipient.
 
+If a friend-sale response is interrupted, a later listed state or `onListed`
+callback does not prove that the invitation was sent or delivered. The current
+hook has no durable invitation-delivery receipt. Reconcile the operation through
+a verified status or support path before retrying.
+
 ## Buying a resold ticket
 
 `ResumedCheckout` can present a cart already created in the **same current
