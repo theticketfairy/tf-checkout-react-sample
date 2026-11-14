@@ -1,3 +1,5 @@
+import { configurePreviewSdk } from './preview-runtime.mjs'
+
 // Browser-only initialization. A rejected load must not permanently poison
 // the cached promise; configuration is still performed at most once on success.
 let runtimePromise
@@ -11,13 +13,12 @@ export function getCheckoutRuntime(config) {
       import('tf-checkout-react'),
       import('@tanstack/react-query'),
     ]).then(([sdk, query]) => {
-      sdk.configureCheckout({
-        env: config.environment,
-        clientId: config.clientId,
-        clientSecret: '',
-        cookieAuth: true,
-      })
+      // The sample's currently enabled event view is read-only. Give it a
+      // fresh guest-only authority instead of adopting an ambient browser or
+      // previously stored buyer session. This runtime is not a durable cart.
+      configurePreviewSdk(sdk, config)
       return {
+        supportsCheckout: false,
         sdk,
         EmbeddedCheckout: sdk.EmbeddedCheckout,
         ttf: sdk.ttf,

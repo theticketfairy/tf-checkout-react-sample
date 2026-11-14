@@ -10,6 +10,23 @@ const cart = { data: { attributes: {
   ticket_types: { 'fixture-free-ticket': { quantity: 1 } },
 } } }
 
+test('the optional catalog fixture counts reads without creating a cart or order', () => {
+  const state = newFixtureState({ withCatalogPreview: true, withCatalogFailure: true })
+  assert.equal(fixtureRoute('GET', '/api/v1/event/1/tickets', null, state).status, 503)
+  const response = fixtureRoute('GET', '/api/v1/event/1/tickets', null, state)
+  assert.equal(response.status, 200)
+  assert.equal(state.catalogReads, 2)
+  assert.equal(response.body.data.attributes.tickets.one.displayName, 'Front &amp;amp; Friends')
+  assert.equal(state.quantity, 0)
+  assert.equal(state.orderAttempts, 0)
+  assert.equal(state.completed, false)
+  assert.equal(fixtureRoute('POST', '/api/v1/event/1/add-to-cart', cart, state).status, 403)
+  assert.equal(fixtureRoute('POST', '/api/v1/on-checkout', order, state).status, 403)
+  assert.equal(state.orderAttempts, 1)
+  assert.equal(state.quantity, 0)
+  assert.equal(state.orderCreated, false)
+})
+
 test('the opt-in RSVP fixture accepts only the fictional email and records attempts', () => {
   const state = newFixtureState({ withRsvp: true })
   assert.equal(fixtureRoute('GET', '/api/v1/event/1', null, state).status, 200)

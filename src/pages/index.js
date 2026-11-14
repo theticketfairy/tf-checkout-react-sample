@@ -15,7 +15,7 @@ export default function IndexPage() {
 
   return <Layout>
     <h1>Test the embedded checkout</h1>
-    <p>This example is for an explicitly approved test event with verified test payments.</p>
+    <p>Inspect an event's ticket catalog using the Ticket Fairy React SDK.</p>
     {config.error ? (
       <section role="alert">
         <h2>Configuration needed</h2>

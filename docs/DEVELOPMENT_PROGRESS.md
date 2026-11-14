@@ -1,5 +1,24 @@
 # Development progress
 
+## 2026-11-14: read-only event catalog
+
+The configured event route can now fetch the published SDK's ticket catalog
+after its ID/slug check. It displays names and sale-window state as text,
+handles loading, failure, retry, empty and time-slot cases, and does not create
+a cart, offer a waitlist or take payment. It uses a fresh in-memory SDK guest
+session and refuses to replace an already configured SDK owner. The test
+payment acknowledgement is no longer needed for this read-only preview; it is
+still checked at the held checkout boundary. The loopback fixture exercises the
+same component with fictional data. This is not a qualification of real
+inventory, payment, the routed checkout or the original account/resale routes.
+
+The local-only `/fixture/routed/` candidate connects the unreleased
+`ProgressiveCheckout` to the original event and billing URLs under the same
+mounted route owner. It requires a fresh fictional fixture and SDK session;
+the published beta.31 does not export that layout. Its confirmation is for a
+simulated free order only. The real checkout gate, uncertain-payment recovery
+work and account/resale holds remain in place.
+
 ## 2026-11-12: local dependency drift
 
 The sample manifest and lockfile pin `tf-checkout-react@2.0.0-beta.31`, but

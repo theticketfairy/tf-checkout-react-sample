@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { matchesConfiguredRoute, matchesEventInfo, validateConfiguration } from '../src/utils/sample-config.mjs'
+import { allowsTestCheckout, matchesConfiguredRoute, matchesEventInfo, validateConfiguration } from '../src/utils/sample-config.mjs'
 
 const approved = {
   environment: 'PROD',
@@ -10,9 +10,12 @@ const approved = {
   testAcknowledgement: 'I_VERIFIED_TEST_PAYMENTS',
 }
 
-test('requires explicit test payment acknowledgement even on a production host', () => {
-  assert.ok(validateConfiguration({ ...approved, testAcknowledgement: '' }).error)
-  assert.ok(validateConfiguration(approved).value)
+test('allows a read-only preview but requires acknowledgement before any test checkout', () => {
+  const preview = validateConfiguration({ ...approved, testAcknowledgement: '' }).value
+  assert.ok(preview)
+  assert.equal(allowsTestCheckout(preview), false)
+  assert.equal(allowsTestCheckout(validateConfiguration(approved).value), true)
+  assert.equal(allowsTestCheckout(null), false)
 })
 
 test('rejects missing, malformed, and unapproved configuration', () => {

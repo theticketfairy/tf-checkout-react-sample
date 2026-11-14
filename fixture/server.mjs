@@ -17,6 +17,8 @@ const fixture = newFixtureState({
   withOrderHold: process.env.TF_SAMPLE_FIXTURE_HOLD_ORDER === '1',
   withRsvp: process.env.TF_SAMPLE_FIXTURE_RSVP === '1',
   withRsvpHold: process.env.TF_SAMPLE_FIXTURE_HOLD_RSVP === '1',
+  withCatalogPreview: process.env.TF_SAMPLE_FIXTURE_CATALOG === '1',
+  withCatalogFailure: process.env.TF_SAMPLE_FIXTURE_CATALOG_FAIL_FIRST === '1',
 })
 const holdAddOn = process.env.TF_SAMPLE_FIXTURE_HOLD_ADDON === '1'
 let releaseHeldAddOn = null

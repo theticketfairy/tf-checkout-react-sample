@@ -5,7 +5,7 @@ const reject = (status, message) => ({ status, body: { error: true, message } })
 const pathWithoutTrailingSlash = (path) => path.replace(/\/+$/, '') || '/'
 const ticketId = 'fixture-free-ticket'
 
-export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false, withCurrencyCheck = false, withBundleCheck = false, withOrderHold = false, withRsvp = false, withRsvpHold = false } = {}) {
+export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false, withCurrencyCheck = false, withBundleCheck = false, withOrderHold = false, withRsvp = false, withRsvpHold = false, withCatalogPreview = false, withCatalogFailure = false } = {}) {
   const state = { quantity: 0, orderCreated: false, completed: false, orderAttempts: 0, completions: 0 }
   if (withAddOn) Object.assign(state, {
     addOnEnabled: true, addOnQuantity: 0, addOnPending: false,
@@ -26,6 +26,7 @@ export function newFixtureState({ withAddOn = false, withConsentCheck = false, w
   })
   if (withRsvp) Object.assign(state, { rsvpFixture: true, rsvpReads: 0, rsvpAttempts: 0, rsvpConfirmed: 0, rsvpUncertain: 0 })
   if (withRsvp && withRsvpHold) Object.assign(state, { rsvpHoldEnabled: true, rsvpHeld: false, rsvpResponseReleased: false, rsvpResponseFinished: false, rsvpResponseClosed: false, rsvpResponseClosedBeforeRelease: false, rsvpResponseOpenAtRelease: false })
+  if (withCatalogPreview) Object.assign(state, { catalogPreviewEnabled: true, catalogReads: 0, catalogFailureEnabled: withCatalogFailure })
   return state
 }
 
@@ -61,6 +62,23 @@ export function observeRsvpAttempt(state) {
 // logged, returned or stored. Production and provider routes are never proxied.
 export function fixtureRoute(method, rawPath, body, state, observedAttempt, observedBundleAttempt, observedRsvpAttempt) {
   const path = pathWithoutTrailingSlash(rawPath)
+  // This mode is read-only even if another page or script tries an order.
+  if (state.catalogPreviewEnabled) {
+    if (method === 'GET' && path === '/api/__fixture/status') return ok({ ...state })
+    if (method === 'GET' && path === '/api/v1/event/1/tickets') {
+      state.catalogReads += 1
+      if (state.catalogFailureEnabled && state.catalogReads === 1)
+        return reject(503, 'The simulated catalog is temporarily unavailable.')
+      return ok({ tickets: {
+        one: { id: 'fictional-one', displayName: 'Front &amp;amp; Friends', groupName: 'Tickets', salesStarted: true },
+        two: { id: 'fictional-two', displayName: 'Balcony', salesStarted: true, soldOut: true },
+        hidden: { id: 0, displayName: '', salesStarted: false },
+      } })
+    }
+    if (method === 'POST' && path === '/api/v1/on-checkout' && !observedAttempt)
+      observeOrderAttempt(state)
+    return reject(403, 'Only the fictional read-only catalog is available.')
+  }
   // With baseUrl: '', beta.28's Axios transport resolves this root-looking URL
   // under /api; retain the direct spelling too for an explicit host proxy.
   if (method === 'POST' &&

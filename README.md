@@ -2,7 +2,7 @@
 
 This Gatsby sample is being migrated from the 1.x containers to the published
 shared-core `tf-checkout-react@2.0.0-beta.31`. It demonstrates public browser
-configuration, an operator-confirmed test event, the current `EmbeddedCheckout`
+configuration, a read-only event ticket catalog, the current `EmbeddedCheckout`
 wiring, and the route changes needed for a 2.x integration.
 
 For a copy-and-paste checkout without a React integration, see the separate
@@ -32,9 +32,9 @@ isolation limitation is unresolved. See the practical integration guidance in
 - Node.js 18 or newer and Yarn Classic 1.22.22. A clean beta.31 install and
   build passed with Node.js 20.20.2; the earlier beta.30 sample also built with
   Node.js 18.20.5.
-- A published, approved test event with a numeric event ID and canonical URL
-  slug. The operator must verify both values and the actual merchant/payment
-  provider's test configuration through an authoritative integration record.
+- An accessible event with a numeric event ID and canonical URL slug. Verify
+  both values through an authoritative event record. Payment tests also require
+  an approved test event and independently verified merchant configuration.
 - A registered **public browser SDK client ID** approved for your environment
   and host origin. Ask your Ticket Fairy integration contact.
 - The applicable CORS, cookie, payment-provider and browser configuration for
@@ -81,7 +81,13 @@ lockfile pins three targeted resolutions for `path-to-regexp`, `lodash` and
 newer releases outside those packages' declared ranges, so test your build and
 deployment before adopting the sample's dependency graph.
 
-## Local free-order fixture
+## Local fixtures
+
+To try the read-only ticket catalog with fictional data, start Gatsby, then run
+`TF_SAMPLE_FIXTURE_CATALOG=1 yarn fixture` in a separate terminal. Open
+`http://127.0.0.1:4102/fixture/catalog/` and choose **View ticket types**. The
+fixture counts catalog reads and creates no cart or order for this preview.
+It does not qualify a real event, inventory or payment.
 
 The unpublished SDK RSVP form has a separate fictional fixture. Install the
 candidate package locally, start Gatsby as below, then start the proxy with
@@ -112,6 +118,14 @@ itself. Unknown API and provider routes are rejected. The page configures the re
 the same fixture origin with in-memory session storage. It presents a fictional
 zero-total event and accepts only **Demo Buyer** and **demo@example.test** for
 the simulated order; do not enter real buyer, address, phone or card data.
+
+With an unpublished SDK candidate that exports `ProgressiveCheckout`, a fresh
+default fixture also offers `/fixture/routed/`. It carries a single checkout
+owner across the original event, billing and confirmation paths for the same
+fictional free order. The published beta.31 does not export that layout, so
+this simulation cannot start with the normal lockfile installation. The loopback
+exercise does not enable the real checkout routes or qualify real payment,
+recovery, seating or ticket issuance.
 
 To include a fictional free add-on and a delayed save in the fixture, stop the
 proxy and restart it with `TF_SAMPLE_FIXTURE_ADDON=1 yarn fixture`. The
@@ -203,7 +217,7 @@ proxy to a real Ticket Fairy or payment service.
 | `GATSBY_TTF_PUBLIC_CLIENT_ID` | The registered public browser SDK client ID. |
 | `GATSBY_TTF_TEST_EVENT_ID` | The approved test event's numeric ID. |
 | `GATSBY_TTF_TEST_EVENT_SLUG` | Its canonical slug, not a full URL. |
-| `GATSBY_TTF_TEST_PAYMENT_ACKNOWLEDGEMENT` | `I_VERIFIED_TEST_PAYMENTS` only after the operator verifies the event and merchant test configuration. |
+| `GATSBY_TTF_TEST_PAYMENT_ACKNOWLEDGEMENT` | Optional for the read-only preview. Use `I_VERIFIED_TEST_PAYMENTS` only after independently verifying the event and merchant test configuration; it does not enable checkout. |
 
 ### Migrating configuration from the original sample
 
@@ -220,16 +234,20 @@ actual event with your integration contact.
 The old client-secret and access settings must not be carried into browser
 configuration. This sample does not use them.
 
-The acknowledgement is a reminder, not proof of provider configuration.
-Checkout remains disabled even when it is set. Never enter real card data while
-testing.
+The acknowledgement is not needed to inspect the catalog. It is a reminder,
+not proof of provider configuration. Checkout remains disabled even when it is
+set. Never enter real card data while testing.
 
 The home page shows the configured ID and slug and links to the corresponding
 event route. Those values are initially operator supplied. No SDK request runs
-on that preview. When the operator explicitly starts the test session, the
+on that preview. When the operator explicitly checks the event, the
 sample calls `ttf.events.info(eventId)`. That SDK
 call can create or renew an event-scoped session. It compares the returned slug
 and requires a nonempty name, then displays both for the operator to inspect.
+**View ticket types** reads `ttf.events.ticketsWithMeta(eventId)` and displays
+the returned public names and sale-window flags. It creates no cart and does not
+show prices, select seats or make waitlist claims. Availability can change; a
+time-slot event needs a date-specific catalog before a buyer can select tickets.
 
 The beta.31 event-info facade does not expose an independently returned ID.
 Even `events.details().id` can be a fallback to the requested ID when the
@@ -243,8 +261,11 @@ origin access and CORS for your target environment.
 `src/utils/checkout-runtime.js` imports and configures the SDK in the browser
 after the operator acts. It caches one successful initialization and one React
 Query client; a rejected import/configuration clears the cached promise. The
-checkout uses `cookieAuth: true` and an empty client-secret string with the
-registered public client ID. It does not enable `accountAuth`.
+read-only preview uses a fresh in-memory SDK session with `cookieAuth: false`
+and `withCredentials: false`. It refuses to replace an SDK that is already
+configured by another flow. This guest-only preview is not durable cart or
+full-account configuration and cannot be used to enable checkout by changing
+the release flag alone.
 
 The intended wiring, currently disabled in the event page, is:
 

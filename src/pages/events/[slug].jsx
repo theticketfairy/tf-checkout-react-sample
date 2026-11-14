@@ -5,6 +5,7 @@ import { getCheckoutRuntime } from '../../utils/checkout-runtime'
 import { readCheckoutGuard } from '../../utils/checkout-guard.mjs'
 import { matchesConfiguredRoute, matchesEventInfo, readConfiguration } from '../../utils/sample-config.mjs'
 import { ROUTED_CHECKOUT_RELEASE_QUALIFIED } from '../../utils/release-capabilities'
+import EventCatalog from '../../components/EventCatalog'
 
 export default function EventPage({ params, location }) {
   const [state, setState] = useState({ kind: 'checking' })
@@ -85,16 +86,17 @@ export default function EventPage({ params, location }) {
       <p>Event slug: <strong>{config.value.eventSlug}</strong></p>
       <p>Event ID: <strong>{config.value.eventId}</strong></p>
       <p>Environment: <strong>{config.value.environment}</strong></p>
-      <p>These are operator-supplied values, not yet independently verified. Confirm them against the approved event and verify its merchant is configured for test payments. A production-hosted event can take real payments.</p>
-      <p>Starting can create or renew an event-scoped SDK session. Payment remains disabled.</p>
-      <button type="button" onClick={checkEvent}>Start test session and check the event</button>
+      <p>These are operator-supplied values, not yet independently verified. Confirm them against the intended event.</p>
+      <p>Checking the event can create or renew an event-scoped SDK session. This preview does not create a cart or take payment.</p>
+      <button type="button" onClick={checkEvent}>Check the event</button>
     </section>
   } else {
     const { info, runtime } = routeState
     content = <section>
-      <h1>{info.name}</h1>
+      <h1>{runtime.sdk.decodeHtmlEntities(runtime.sdk.decodeHtmlEntities(info.name))}</h1>
       <p>Event slug: <strong>{info.slug}</strong></p>
       <p>Event ID: <strong>{config.value.eventId}</strong></p>
+      <EventCatalog key={routeKey} eventId={config.value.eventId} sdk={runtime.sdk} isTimeSlotEvent={info.isTimeSlotEvent} />
       {!ROUTED_CHECKOUT_RELEASE_QUALIFIED ? (
         <p role="status">The routed checkout is unavailable until the SDK navigation, seat-hold and payment recovery contracts are qualified.</p>
       ) : (
@@ -110,4 +112,4 @@ export default function EventPage({ params, location }) {
   return <Layout>{content}</Layout>
 }
 
-export const Head = () => <title>Test event checkout</title>
+export const Head = () => <title>Event catalog preview</title>

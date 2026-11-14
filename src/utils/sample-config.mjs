@@ -26,17 +26,22 @@ export function validateConfiguration(raw) {
   if (!safeEventId(raw.eventId) || !safeSlug(raw.eventSlug)) {
     return { error: 'Set the approved test event ID and slug.' }
   }
-  if (raw.testAcknowledgement !== 'I_VERIFIED_TEST_PAYMENTS') {
-    return { error: 'Verify the event uses test payments and set the test-payment acknowledgement.' }
-  }
   return {
     value: {
       environment: raw.environment,
       clientId: raw.clientId.trim(),
       eventId: raw.eventId,
       eventSlug: raw.eventSlug,
+      testPaymentsAcknowledged: raw.testAcknowledgement === 'I_VERIFIED_TEST_PAYMENTS',
     },
   }
+}
+
+// The read-only catalog does not take a payment. A future checkout path must
+// still require the operator's acknowledgement in addition to its release gate.
+// The acknowledgement is not proof that the event or merchant is in test mode.
+export function allowsTestCheckout(config) {
+  return config?.testPaymentsAcknowledged === true
 }
 
 export function matchesConfiguredRoute(slug, search, expected) {
