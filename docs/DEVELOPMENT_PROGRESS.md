@@ -1,5 +1,24 @@
 # Development progress
 
+## 2026-11-14: catalog run on the beta.32 candidate
+
+The read-only catalog journey passed in Luna/high Chromium run
+`01a1dbdf-9287-7645-8e72-1cbe0340b518` on sample `8641b11` and central
+`124c078`. It covered event mismatch, retry, entity display, unavailable
+storage reads and date-dependent ticket availability. The fictional fixture
+recorded no order attempts. The temporary SDK installation matched all 303
+files in the diagnostic beta.32 React archive; other dependencies were linked
+from an existing installation. A source map matched the selected SDK ESM, but
+the test did not independently bind the browser's executed JavaScript to that
+file. See [central test PR 639](https://github.com/theticketfairy/automated-testing/pull/639)
+for the bounded record and remaining release checks. This was not a real-event,
+payment, checkout or native-device test.
+
+The local sample installation has been restored to the pinned published
+beta.31: its 268 package files match the registry archive, with its existing
+nested dependencies preserved. This supersedes the historical beta.22 local
+installation warning below; it is not a fresh frozen install.
+
 ## 2026-11-14: paired SDK and resale follow-up
 
 The exact unpublished beta.32 React archive built from shared-libraries
