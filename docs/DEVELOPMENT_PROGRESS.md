@@ -45,6 +45,13 @@ a zero-total exercise and does not test a bookable room or quote. Stripe.js is
 requested by its package on import and blocked by the fixture's CSP; it is not
 the free-registration path or evidence that paid checkout works.
 
+Routed run `01a1db19-2dc1-7ac4-a119-b8b5d5fa73b8` passed the strengthened
+Luna/high journey with sample `cad6af2`, central test `69ef7814ba` and the same
+unpublished SDK candidate from `34c6ff7`. The fixture observed one unavailable
+accommodation read and one simulated free order and completion. The report
+SHA-256 is `689b9affa26ba3711e00a6b1933bdf0cdce64ebb40234b51d87ee2cce04bc8f6`.
+The fixture contract suite passed 38 tests, with one existing opt-in skip.
+
 ## 2026-11-12: local dependency drift
 
 The sample manifest and lockfile pin `tf-checkout-react@2.0.0-beta.31`, but
