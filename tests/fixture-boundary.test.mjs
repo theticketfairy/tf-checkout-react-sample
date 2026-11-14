@@ -27,6 +27,8 @@ test('allows only local Gatsby redirects and defines a same-origin content polic
   for (const path of ['//pay.example.test/charge', '///pay.example.test/charge', '/\\pay.example.test/charge'])
     assert.equal(localGatsbyRedirect('http://127.0.0.1:3002' + path), null)
   assert.match(FIXTURE_CSP, /connect-src 'self'/)
+  assert.match(FIXTURE_CSP, /script-src 'self' 'unsafe-inline' 'unsafe-eval'/)
+  assert.doesNotMatch(FIXTURE_CSP, /js\.stripe\.com/)
   assert.match(FIXTURE_CSP, /frame-src 'none'/)
   assert.match(FIXTURE_CSP, /worker-src 'none'/)
   assert.match(FIXTURE_CSP, /form-action 'self'/)

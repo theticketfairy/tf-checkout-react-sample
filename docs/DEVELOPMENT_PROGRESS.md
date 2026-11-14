@@ -36,6 +36,15 @@ It does not qualify provider payments, issuance, seating, browser reload,
 buyer isolation or interrupted-payment recovery. The fixture blocks Stripe.js
 and reported development WebSocket and missing accommodation requests.
 
+Follow-up source review found that the 404 accommodation request is meaningful:
+legacy returns it when the event's accommodation flag is off, and the candidate
+SDK treats 403/404 as an empty catalog. The fixture now returns an explicit
+unavailable response and counts reads. The routed test checks that response
+was read and that no accommodation section or card form is shown. This remains
+a zero-total exercise and does not test a bookable room or quote. Stripe.js is
+requested by its package on import and blocked by the fixture's CSP; it is not
+the free-registration path or evidence that paid checkout works.
+
 ## 2026-11-12: local dependency drift
 
 The sample manifest and lockfile pin `tf-checkout-react@2.0.0-beta.31`, but

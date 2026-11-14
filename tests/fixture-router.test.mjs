@@ -69,6 +69,23 @@ test('only the simulated free event, cart and order can complete', () => {
   })
 })
 
+test('the fictional event explicitly reports accommodation unavailable and rejects provider routes', () => {
+  const state = newFixtureState()
+  const status = () => fixtureRoute('GET', '/api/__fixture/accommodation-status', null, state).body.data.attributes
+  assert.deepEqual(status(), { unavailableReads: 0 })
+  const response = fixtureRoute('GET', '/api/v1/event/1/extras/accommodation', null, state)
+  assert.equal(response.status, 404)
+  assert.equal(response.body.message, 'Accommodation is not available for this event.')
+  assert.deepEqual(status(), { unavailableReads: 1 })
+  for (const route of [
+    '/api/payments/submit-payment/fixture-order',
+    '/api/v1/order/fixture-order/stripe/confirm-redirect',
+    '/api/stripe/fixture-order/confirm-installments',
+  ]) assert.equal(fixtureRoute('POST', route, {}, state).status, 404)
+  assert.equal(state.orderCreated, false)
+  assert.equal(state.completed, false)
+})
+
 test('records only the fictional order marketing flag for consent checks', () => {
   for (const flag of [true, false]) {
     const state = newFixtureState({ withConsentCheck: true })

@@ -127,6 +127,15 @@ this simulation cannot start with the normal lockfile installation. The loopback
 exercise does not enable the real checkout routes or qualify real payment,
 recovery, seating or ticket issuance.
 
+The fictional event does not sell accommodation. The fixture returns the same
+404 status used by the legacy API for an event with accommodation disabled;
+the SDK hides the section for that response. The fixture's
+`/api/__fixture/accommodation-status` counter lets the test verify that this
+response was actually read. It does not test an event with rooms or a quote.
+Stripe's web library attempts to load Stripe.js when imported; the fixture's
+content policy blocks that external script, and the free registration does
+not use a provider. A real paid checkout requires separate provider testing.
+
 To include a fictional free add-on and a delayed save in the fixture, stop the
 proxy and restart it with `TF_SAMPLE_FIXTURE_ADDON=1 yarn fixture`. The
 fixture records whether the selected add-on reached the simulated order and

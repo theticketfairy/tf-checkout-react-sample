@@ -4,6 +4,8 @@ const ok = (attributes) => ({ status: 200, body: envelope(attributes) })
 const reject = (status, message) => ({ status, body: { error: true, message } })
 const pathWithoutTrailingSlash = (path) => path.replace(/\/+$/, '') || '/'
 const ticketId = 'fixture-free-ticket'
+// Kept apart from the order status so existing fixture scenarios remain stable.
+const unavailableAccommodationReads = new WeakMap()
 
 export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false, withCurrencyCheck = false, withBundleCheck = false, withOrderHold = false, withRsvp = false, withRsvpHold = false, withCatalogPreview = false, withCatalogFailure = false } = {}) {
   const state = { quantity: 0, orderCreated: false, completed: false, orderAttempts: 0, completions: 0 }
@@ -89,6 +91,14 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt, obse
   // Synthetic counters make it possible to verify the journey independently of
   // the rendered confirmation. No buyer data or real order exists here.
   if (method === 'GET' && path === '/api/__fixture/status') return ok({ ...state })
+  if (method === 'GET' && path === '/api/__fixture/accommodation-status')
+    return ok({ unavailableReads: unavailableAccommodationReads.get(state) ?? 0 })
+  // This event does not sell accommodation. Legacy returns 404 for the
+  // disabled event flag; the SDK treats that status as no accommodation.
+  if (method === 'GET' && path === '/api/v1/event/1/extras/accommodation') {
+    unavailableAccommodationReads.set(state, (unavailableAccommodationReads.get(state) ?? 0) + 1)
+    return reject(404, 'Accommodation is not available for this event.')
+  }
   if (method === 'POST' && path === '/api/__fixture/currency-owner' && state.currencyCheckEnabled) {
     if (!['A', 'B'].includes(body?.owner)) return reject(422, 'Unknown simulated session.')
     state.currencyOwner = body.owner
