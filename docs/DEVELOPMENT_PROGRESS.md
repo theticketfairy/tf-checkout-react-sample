@@ -19,6 +19,23 @@ the published beta.31 does not export that layout. Its confirmation is for a
 simulated free order only. The real checkout gate, uncertain-payment recovery
 work and account/resale holds remain in place.
 
+The catalog candidate passed a fresh frozen install, a clean Gatsby production
+build, 37 contract tests (one pre-existing opt-in RSVP socket test skipped),
+and source-bound Luna/high Chromium run `01a1db0e-f53c-7a99-85cb-9a7a35a8fc02`
+using sample `70bb727` and central test `5d7eecc0d`. The browser exercised
+failure, retry, decoding and time-slot behavior; the fixture recorded no cart
+or order. These results do not qualify live checkout.
+
+Routed fixture run `01a1db12-e2bd-7556-979c-2e1c562f4642` passed with
+Luna/high and Chromium using sample `70bb727`, central test `eec2f5a77`, and
+an unpublished SDK archive built from shared-libraries source `34c6ff7`. The
+archive has the same version string as published beta.31 but different code;
+it is a local candidate, not an npm release. The test checked each original
+event and billing URL and the fixture counted one free order and completion.
+It does not qualify provider payments, issuance, seating, browser reload,
+buyer isolation or interrupted-payment recovery. The fixture blocks Stripe.js
+and reported development WebSocket and missing accommodation requests.
+
 ## 2026-11-12: local dependency drift
 
 The sample manifest and lockfile pin `tf-checkout-react@2.0.0-beta.31`, but
