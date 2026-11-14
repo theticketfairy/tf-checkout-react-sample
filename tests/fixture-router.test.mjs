@@ -11,12 +11,16 @@ const cart = { data: { attributes: {
 } } }
 
 test('the optional catalog fixture counts reads without creating a cart or order', () => {
-  const state = newFixtureState({ withCatalogPreview: true, withCatalogFailure: true })
+  const state = newFixtureState({ withCatalogPreview: true, withCatalogFailure: true, withCatalogWrongSlug: true })
+  assert.equal(fixtureRoute('GET', '/api/v1/event/1', null, state).body.data.attributes.slug, 'wrong-event')
+  assert.equal(fixtureRoute('GET', '/api/v1/event/1', null, state).body.data.attributes.slug, 'fixture-festival')
+  assert.equal(state.eventReads, 2)
   assert.equal(fixtureRoute('GET', '/api/v1/event/1/tickets', null, state).status, 503)
   const response = fixtureRoute('GET', '/api/v1/event/1/tickets', null, state)
   assert.equal(response.status, 200)
   assert.equal(state.catalogReads, 2)
   assert.equal(response.body.data.attributes.tickets.one.displayName, 'Front &amp;amp; Friends')
+  assert.equal(response.body.data.attributes.tickets.held.maxQuantity, 0)
   assert.equal(state.quantity, 0)
   assert.equal(state.orderAttempts, 0)
   assert.equal(state.completed, false)

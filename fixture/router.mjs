@@ -7,7 +7,7 @@ const ticketId = 'fixture-free-ticket'
 // Kept apart from the order status so existing fixture scenarios remain stable.
 const unavailableAccommodationReads = new WeakMap()
 
-export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false, withCurrencyCheck = false, withBundleCheck = false, withOrderHold = false, withRsvp = false, withRsvpHold = false, withCatalogPreview = false, withCatalogFailure = false } = {}) {
+export function newFixtureState({ withAddOn = false, withConsentCheck = false, withHolderCheck = false, withOwnerCheck = false, withCurrencyCheck = false, withBundleCheck = false, withOrderHold = false, withRsvp = false, withRsvpHold = false, withCatalogPreview = false, withCatalogFailure = false, withCatalogWrongSlug = false } = {}) {
   const state = { quantity: 0, orderCreated: false, completed: false, orderAttempts: 0, completions: 0 }
   if (withAddOn) Object.assign(state, {
     addOnEnabled: true, addOnQuantity: 0, addOnPending: false,
@@ -28,7 +28,10 @@ export function newFixtureState({ withAddOn = false, withConsentCheck = false, w
   })
   if (withRsvp) Object.assign(state, { rsvpFixture: true, rsvpReads: 0, rsvpAttempts: 0, rsvpConfirmed: 0, rsvpUncertain: 0 })
   if (withRsvp && withRsvpHold) Object.assign(state, { rsvpHoldEnabled: true, rsvpHeld: false, rsvpResponseReleased: false, rsvpResponseFinished: false, rsvpResponseClosed: false, rsvpResponseClosedBeforeRelease: false, rsvpResponseOpenAtRelease: false })
-  if (withCatalogPreview) Object.assign(state, { catalogPreviewEnabled: true, catalogReads: 0, catalogFailureEnabled: withCatalogFailure })
+  if (withCatalogPreview) Object.assign(state, {
+    catalogPreviewEnabled: true, catalogReads: 0, catalogFailureEnabled: withCatalogFailure,
+    eventReads: 0, wrongSlugFirstEnabled: withCatalogWrongSlug,
+  })
   return state
 }
 
@@ -67,12 +70,18 @@ export function fixtureRoute(method, rawPath, body, state, observedAttempt, obse
   // This mode is read-only even if another page or script tries an order.
   if (state.catalogPreviewEnabled) {
     if (method === 'GET' && path === '/api/__fixture/status') return ok({ ...state })
+    if (method === 'GET' && path === '/api/v1/event/1') {
+      state.eventReads += 1
+      const slug = state.wrongSlugFirstEnabled && state.eventReads === 1 ? 'wrong-event' : 'fixture-festival'
+      return ok({ name: 'Fixture Festival (simulation)', slug, isTimeSlotEvent: false })
+    }
     if (method === 'GET' && path === '/api/v1/event/1/tickets') {
       state.catalogReads += 1
       if (state.catalogFailureEnabled && state.catalogReads === 1)
         return reject(503, 'The simulated catalog is temporarily unavailable.')
       return ok({ tickets: {
-        one: { id: 'fictional-one', displayName: 'Front &amp;amp; Friends', groupName: 'Tickets', salesStarted: true },
+        one: { id: 'fictional-one', displayName: 'Front &amp;amp; Friends', groupName: 'Tickets', salesStarted: true, maxQuantity: 4 },
+        held: { id: 'fictional-held', displayName: 'Temporarily held', salesStarted: true, soldOut: false, maxQuantity: 0 },
         two: { id: 'fictional-two', displayName: 'Balcony', salesStarted: true, soldOut: true },
         hidden: { id: 0, displayName: '', salesStarted: false },
       } })

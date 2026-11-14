@@ -14,7 +14,9 @@ export function projectCatalog(tickets, decode) {
     if (!ticket || typeof ticket !== 'object') return []
     const name = text(ticket.name)
     if (!name) return []
-    let status = 'Sales open'
+    // A sales window being open does not establish available inventory:
+    // holds and other limits can leave maxQuantity at zero.
+    let status = 'Sales period open; check availability'
     if (ticket.soldOut) status = 'Sold out'
     else if (ticket.salesEnded) status = 'Sales ended'
     else if (!ticket.salesStarted) status = 'Sales have not started'

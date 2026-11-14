@@ -89,6 +89,23 @@ To try the read-only ticket catalog with fictional data, start Gatsby, then run
 fixture counts catalog reads and creates no cart or order for this preview.
 It does not qualify a real event, inventory or payment.
 
+To exercise the normal configured event route with that same fictional catalog,
+start Gatsby with these public fixture-only values:
+
+```sh
+GATSBY_TTF_CATALOG_FIXTURE=1 GATSBY_TTF_ENV=DEV \
+  GATSBY_TTF_PUBLIC_CLIENT_ID=fixture GATSBY_TTF_TEST_EVENT_ID=1 \
+  GATSBY_TTF_TEST_EVENT_SLUG=fixture-festival yarn start
+```
+
+In a second terminal start `TF_SAMPLE_FIXTURE_CATALOG=1 yarn fixture`, then open
+`http://127.0.0.1:4102/events/fixture-festival/?eventId=1`. The fixture build
+refuses to initialize this preview outside that exact loopback event. The SDK
+uses the fixture origin rather than a Ticket Fairy host. To simulate a mismatched
+first event slug or a failed first catalog read, start the fixture with
+`TF_SAMPLE_FIXTURE_CATALOG_WRONG_SLUG_FIRST=1` or
+`TF_SAMPLE_FIXTURE_CATALOG_FAIL_FIRST=1`, respectively.
+
 The unpublished SDK RSVP form has a separate fictional fixture. Install the
 candidate package locally, start Gatsby as below, then start the proxy with
 `TF_SAMPLE_FIXTURE_RSVP=1 yarn fixture` and open
@@ -294,13 +311,19 @@ those imports. Static hosts also need the appropriate client-side route
 fallback for `/events/*`.
 
 The future payment path is wired to claim an origin-local marker with no order
-hash or personal data before it can mount checkout. The disabled preview does
-not write that marker. If a marker already exists, is unknown, or browser
-storage fails, the route blocks another session. The marker survives a normal
+hash or personal data before it can mount checkout. The read-only preview does
+not read or write that marker. If a marker already exists, is unknown, or browser
+storage fails, the checkout boundary blocks another session. The marker survives a normal
 same-origin reload and navigation, but it is **not** an atomic cross-tab lock,
 a cross-device recovery mechanism, a server-side idempotency key or proof of
 settlement. Clearing browser data or using another origin/device bypasses it,
 and it cannot control retry actions inside the stock SDK UI.
+
+The published beta.31 React SDK probes the `window.localStorage` property at
+module import, even with an in-memory adapter. Browsers that throw when the
+property itself is accessed may still be unable to load the preview until the
+SDK fixes that import. A denied `getItem` call is separately covered by the
+fictional event-route test.
 
 There is no automatic marker reset. After independently establishing that the
 test session has no unresolved payment or order, a developer may remove

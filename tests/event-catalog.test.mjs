@@ -6,7 +6,8 @@ const decode = (value) => value.replaceAll('&amp;', '&').replaceAll('&lt;', '<')
 
 test('projects ticket names and sale states without interpreting text as markup', () => {
   const rows = projectCatalog([
-    { name: 'Front &amp;amp; Friends', groupName: 'Tickets', salesStarted: true },
+    { name: 'Front &amp;amp; Friends', groupName: 'Tickets', salesStarted: true, maxQuantity: 4 },
+    { name: 'Temporarily held', salesStarted: true, soldOut: false, maxQuantity: 0 },
     { name: 'Balcony', soldOut: true, salesStarted: true },
     { name: 'Early', salesStarted: false, salesEnded: false },
     { name: 'Past', salesStarted: true, salesEnded: true },
@@ -14,11 +15,12 @@ test('projects ticket names and sale states without interpreting text as markup'
     { name: '', id: '0' },
   ], decode)
   assert.deepEqual(rows.map(({ name, group, status }) => ({ name, group, status })), [
-    { name: 'Front & Friends', group: 'Tickets', status: 'Sales open' },
+    { name: 'Front & Friends', group: 'Tickets', status: 'Sales period open; check availability' },
+    { name: 'Temporarily held', group: '', status: 'Sales period open; check availability' },
     { name: 'Balcony', group: '', status: 'Sold out' },
     { name: 'Early', group: '', status: 'Sales have not started' },
     { name: 'Past', group: '', status: 'Sales ended' },
-    { name: '<script>alert(1)</script>', group: '', status: 'Sales open' },
+    { name: '<script>alert(1)</script>', group: '', status: 'Sales period open; check availability' },
   ])
 })
 

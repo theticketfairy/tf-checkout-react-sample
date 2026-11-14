@@ -1,5 +1,17 @@
 # Development progress
 
+## 2026-11-14: read-only catalog review fixes
+
+The read-only configured event route no longer reads the unresolved-checkout
+marker or blocks when marker reads fail. The separate live checkout boundary
+still fails closed on the marker and remains release-disabled. Ticket rows use
+“Sales period open; check availability” for an open sales window, including
+when held inventory yields a zero maximum; this does not promise a ticket.
+The loopback fixture can exercise the normal event route, including an initial
+slug mismatch, without contacting a real host. The published beta.31 SDK still
+accesses the localStorage property during import, so a browser that throws on
+that property itself needs an SDK fix even though the preview uses memory.
+
 ## 2026-11-14: read-only event catalog
 
 The configured event route can now fetch the published SDK's ticket catalog

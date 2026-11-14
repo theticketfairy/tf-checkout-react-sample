@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useRef, useState } from 'react'
 import Layout from '../../components/Layout'
 import { CheckoutRouteContext } from '../../components/CheckoutRouteBoundary'
 import { getCheckoutRuntime } from '../../utils/checkout-runtime'
-import { readCheckoutGuard } from '../../utils/checkout-guard.mjs'
 import { matchesConfiguredRoute, matchesEventInfo, readConfiguration } from '../../utils/sample-config.mjs'
 import { ROUTED_CHECKOUT_RELEASE_QUALIFIED } from '../../utils/release-capabilities'
 import EventCatalog from '../../components/EventCatalog'
@@ -30,10 +29,7 @@ export default function EventPage({ params, location }) {
   }, [])
 
   useEffect(() => {
-    let storage
-    try { storage = window.localStorage } catch { storage = null }
-    const status = readCheckoutGuard(storage)
-    setState({ kind: status === 'clear' ? 'preview' : 'guarded', routeKey })
+    setState({ kind: 'preview', routeKey })
     setStartError(false)
   }, [routeKey])
 
@@ -43,13 +39,6 @@ export default function EventPage({ params, location }) {
     const generation = current.current.generation
     const stillCurrent = () => mounted.current &&
       current.current.generation === generation && current.current.routeKey === routeKey
-    let storage
-    try { storage = window.localStorage } catch { storage = null }
-    if (readCheckoutGuard(storage) !== 'clear') {
-      if (stillCurrent()) setState({ kind: 'guarded', routeKey })
-      starting.current = false
-      return
-    }
     if (stillCurrent()) setState({ kind: 'loading', routeKey })
     try {
       const runtime = await getCheckoutRuntime(config.value)
@@ -71,11 +60,6 @@ export default function EventPage({ params, location }) {
     content = <p role="alert">This route does not match the configured and approved test event. Check the sample configuration and event link.</p>
   } else if (routeState.kind === 'checking') {
     content = <p role="status">Checking local session state...</p>
-  } else if (routeState.kind === 'guarded') {
-    content = <section role="alert">
-      <h1>Check the previous test session</h1>
-      <p>A previous session may be unresolved, or browser storage is unavailable. Check its order and payment status before starting another session. See the README for recovery limitations.</p>
-    </section>
   } else if (routeState.kind === 'loading') {
     content = <p role="status">Checking the test event...</p>
   } else if (routeState.kind === 'unavailable') {
