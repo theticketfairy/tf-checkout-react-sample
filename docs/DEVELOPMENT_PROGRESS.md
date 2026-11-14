@@ -16,6 +16,11 @@ unpublished and does not establish a complete or accurate replacement summary:
 effective invitation-included add-ons, fees, currency presentation, buyer
 ownership and order reconciliation remain open. Keep the resale route disabled
 until those contracts and the corresponding web and native journeys pass.
+Independent mocked review also found that a reconstructed store loses resale
+context, an unguarded engine can retain it across buyer changes, and the stock
+summaries may label an incomplete fallback amount as the total. The sample must
+wait for an authoritative same-buyer, same-cart quote and placement validation;
+the review did not test a live payment or establish a production incident.
 
 ## 2026-11-14: read-only catalog review fixes
 
