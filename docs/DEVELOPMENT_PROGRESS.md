@@ -29,6 +29,9 @@ source-bound scenario in Luna/high Chromium run
 and central test `b763f4733e`. It observed one event read, one catalog read,
 and no cart or order. The sample still pins the published beta.31 SDK, so the
 getter fix is not available through its lockfile until a reviewed release.
+Independent review later found `cbf333b` could silently drop writes when storage
+disappeared before its first use. That candidate remains held; the getter-only
+run does not establish safe default-adapter persistence.
 
 ## 2026-11-14: read-only event catalog
 
