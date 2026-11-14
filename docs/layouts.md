@@ -18,6 +18,12 @@ ID and chosen environment. Do not put a confidential client secret in browser
 code. Create one React Query client for the application. Then render the event's
 numeric ID as a string:
 
+**Do not use this example for real buyers or live or test payments yet.** It
+illustrates the beta.31 component API. The ambient-cookie buyer identity
+boundary and authoritative payment recovery are still unresolved, so this
+sample keeps real checkout disabled. Use the fictional loopback fixture until
+those requirements are qualified.
+
 ```jsx
 import { useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
