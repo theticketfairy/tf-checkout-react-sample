@@ -1,5 +1,22 @@
 # Development progress
 
+## 2026-11-14: paired SDK and resale follow-up
+
+The exact unpublished beta.32 React archive built from shared-libraries
+`adcb675` passed the getter-denial catalog journey with GPT-6 Luna/high in run
+`01a1db56-03b4-7fad-a30b-78bd4a233fcf`. Its installed package and served ESM
+were checked against that archive and source; the fixture recorded one event
+read, one catalog read and no orders. This sample still pins published beta.31.
+The beta.32 archive requires a further third-party notice correction and has
+not been published; this run does not qualify a later repacked archive.
+
+Shared-libraries candidate `4e5cfab` retains resale context on add-on
+repricing and suppresses the generic summary that lacks that context. It is
+unpublished and does not establish a complete or accurate replacement summary:
+effective invitation-included add-ons, fees, currency presentation, buyer
+ownership and order reconciliation remain open. Keep the resale route disabled
+until those contracts and the corresponding web and native journeys pass.
+
 ## 2026-11-14: read-only catalog review fixes
 
 The read-only configured event route no longer reads the unresolved-checkout
