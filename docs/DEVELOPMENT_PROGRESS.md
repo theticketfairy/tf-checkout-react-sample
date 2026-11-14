@@ -23,6 +23,12 @@ The separate property-getter journey failed on published beta.31 in run
 `01a1db2a-50ec-7960-aae3-2144d39c9188`: the event check stopped before its
 first API read. The regression remains open until the SDK can import with a
 throwing storage getter while an explicit in-memory adapter is supplied.
+An unpublished SDK candidate `cbf333b` subsequently passed that same
+source-bound scenario in Luna/high Chromium run
+`01a1db37-475f-76e4-94d2-934cf5636156`, using this sample at `980c3d1`
+and central test `b763f4733e`. It observed one event read, one catalog read,
+and no cart or order. The sample still pins the published beta.31 SDK, so the
+getter fix is not available through its lockfile until a reviewed release.
 
 ## 2026-11-14: read-only event catalog
 
