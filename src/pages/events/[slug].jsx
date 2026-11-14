@@ -1,117 +1,99 @@
-import React from "react";
-import { TicketsContainer } from "tf-checkout-react";
-import { setTfCheckoutReactConfigs } from "../../utils/tf-checkout-config";
-import Layout from "../../components/Layout";
-import { getEvent } from "../../http_service/events";
-import { isBrowser } from "../../utils/isBrowser";
+import React, { useContext, useEffect, useRef, useState } from 'react'
+import Layout from '../../components/Layout'
+import { CheckoutRouteContext } from '../../components/CheckoutRouteBoundary'
+import { getCheckoutRuntime } from '../../utils/checkout-runtime'
+import { matchesConfiguredRoute, matchesEventInfo, readConfiguration } from '../../utils/sample-config.mjs'
+import { ROUTED_CHECKOUT_RELEASE_QUALIFIED } from '../../utils/release-capabilities'
+import EventCatalog from '../../components/EventCatalog'
 
-setTfCheckoutReactConfigs()
+export default function EventPage({ params, location }) {
+  const [state, setState] = useState({ kind: 'checking' })
+  const [startError, setStartError] = useState(false)
+  const { begin } = useContext(CheckoutRouteContext)
+  const mounted = useRef(false)
+  const starting = useRef(false)
+  const slug = params && params.slug
+  const search = (location && location.search) || ''
+  const routeKey = String(slug || '') + '\\0' + search
+  const current = useRef({ routeKey, generation: 0 })
+  if (current.current.routeKey !== routeKey) {
+    current.current = { routeKey, generation: current.current.generation + 1 }
+  }
+  const config = readConfiguration()
+  const validRoute = !config.error && matchesConfiguredRoute(slug, search, config.value)
+  const routeState = state.routeKey === routeKey ? state : { kind: 'checking', routeKey }
 
-const handleCartSuccessRedirect = (
-  skip_billing_page,
-  names_required,
-  phone_required,
-  hide_phone_field,
-  age_required,
-  event_id = '',
-  hash,
-  total,
-  free_ticket,
-  collect_mandatory_wallet_address,
-  collect_optional_wallet_address
-) => {
-  if (skip_billing_page) {
-    isBrowser &&
-      window.localStorage.setItem(
-        'checkoutData',
-        JSON.stringify({ hash, total }),
-      )
-    window.location.href = `/billing/checkout?event_id=${event_id}`
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false; current.current.generation += 1 }
+  }, [])
+
+  useEffect(() => {
+    setState({ kind: 'preview', routeKey })
+    setStartError(false)
+  }, [routeKey])
+
+  const checkEvent = async () => {
+    if (!validRoute || routeState.kind !== 'preview' || starting.current) return
+    starting.current = true
+    const generation = current.current.generation
+    const stillCurrent = () => mounted.current &&
+      current.current.generation === generation && current.current.routeKey === routeKey
+    if (stillCurrent()) setState({ kind: 'loading', routeKey })
+    try {
+      const runtime = await getCheckoutRuntime(config.value)
+      if (!stillCurrent()) return
+      // This may start or renew an event-scoped SDK session, so it is called
+      // only after the operator explicitly chooses to inspect the event.
+      const info = await runtime.ttf.events.info(config.value.eventId)
+      if (!matchesEventInfo(config.value, info)) throw new Error('Event identity mismatch')
+      if (stillCurrent()) setState({ kind: 'ready', routeKey, runtime, info })
+    } catch {
+      if (stillCurrent()) setState({ kind: 'unavailable', routeKey })
+    } finally {
+      starting.current = false
+    }
+  }
+
+  let content
+  if (!validRoute) {
+    content = <p role="alert">This route does not match the configured and approved test event. Check the sample configuration and event link.</p>
+  } else if (routeState.kind === 'checking') {
+    content = <p role="status">Checking local session state...</p>
+  } else if (routeState.kind === 'loading') {
+    content = <p role="status">Checking the test event...</p>
+  } else if (routeState.kind === 'unavailable') {
+    content = <p role="alert">The event response could not be matched. Check the ID, slug, environment and browser access before continuing.</p>
+  } else if (routeState.kind === 'preview') {
+    content = <section>
+      <h1>Review the configured test event</h1>
+      <p>Event slug: <strong>{config.value.eventSlug}</strong></p>
+      <p>Event ID: <strong>{config.value.eventId}</strong></p>
+      <p>Environment: <strong>{config.value.environment}</strong></p>
+      <p>These are operator-supplied values, not yet independently verified. Confirm them against the intended event.</p>
+      <p>Checking the event can create or renew an event-scoped SDK session. This preview does not create a cart or take payment.</p>
+      <button type="button" onClick={checkEvent}>Check the event</button>
+    </section>
   } else {
-    event_id && isBrowser
-      ? window.location.assign(
-        `/billing/billing-info?phone_required=${phone_required}&age_required=${age_required}&names_required=${names_required}&hide_phone_field=${hide_phone_field}&event_id=${event_id}&free_ticket=${free_ticket}&collect_mandatory_wallet_address=${collect_mandatory_wallet_address}&collect_optional_wallet_address=${collect_optional_wallet_address}`,
-      )
-      : isBrowser &&
-      window.location.assign(
-        `/billing/billing-info?phone_required=${phone_required}&age_required=${age_required}&names_required=${names_required}&hide_phone_field=${hide_phone_field}&free_ticket=${free_ticket}&collect_mandatory_wallet_address=${collect_mandatory_wallet_address}&collect_optional_wallet_address=${collect_optional_wallet_address}`,
-      )
+    const { info, runtime } = routeState
+    content = <section>
+      <h1>{runtime.sdk.decodeHtmlEntities(runtime.sdk.decodeHtmlEntities(info.name))}</h1>
+      <p>Event slug: <strong>{info.slug}</strong></p>
+      <p>Event ID: <strong>{config.value.eventId}</strong></p>
+      <EventCatalog key={routeKey} eventId={config.value.eventId} sdk={runtime.sdk} isTimeSlotEvent={info.isTimeSlotEvent} />
+      {!ROUTED_CHECKOUT_RELEASE_QUALIFIED ? (
+        <p role="status">The routed checkout is unavailable until the SDK navigation, seat-hold and payment recovery contracts are qualified.</p>
+      ) : (
+        <>
+          <button type="button" onClick={() => {
+            if (!begin({ runtime, config: config.value, info })) setStartError(true)
+          }}>Continue to tickets</button>
+          {startError && <p role="alert">The routed checkout could not be started. Check the SDK version and existing session status.</p>}
+        </>
+      )}
+    </section>
   }
+  return <Layout>{content}</Layout>
 }
 
-const Event = ({ serverData }) => {
-  console.log(serverData)
-  return <Layout>
-    <TicketsContainer
-      theme="light"
-      eventId={98}
-      handleNotInvitedModalClose={() => { }}
-      handleInvalidLinkModalClose={() => { }}
-      onAddToCartSuccess={({
-        skip_billing_page,
-        names_required,
-        phone_required,
-        hide_phone_field,
-        age_required,
-        event_id,
-        hash,
-        total,
-        free_ticket,
-        collect_mandatory_wallet_address,
-        collect_optional_wallet_address
-      }) =>
-        handleCartSuccessRedirect(
-          skip_billing_page,
-          names_required,
-          phone_required,
-          hide_phone_field,
-          age_required,
-          event_id,
-          hash,
-          total,
-          free_ticket,
-          collect_mandatory_wallet_address,
-          collect_optional_wallet_address
-        )
-      }
-      //isPromotionsEnabled={event?.is_promotions_enabled}
-      // isAccessCodeEnabled={event?.is_access_code}
-      onLogoutSuccess={() => {
-        if (typeof window !== 'undefined') {
-          window.location.href = '/'
-        }
-      }}
-      // queryPromoCode={getQueryPromoCode()}
-      hideSessionButtons={true}
-      //onGetTicketsSuccess={() => {}}
-      enableAddOns={false}
-    />
-  </Layout>
-};
-
-export default Event;
-
-export async function getServerData(props) {
-  const {
-    params: { slug },
-    query: { pk, eventId },
-  } = props
-
-  try {
-    const event = await getEvent(slug, pk)
-
-    return {
-      props: {
-        event,
-        slug,
-        pk,
-        eventId,
-        host: props.headers.get('host')
-      },
-    }
-  } catch (error) {
-    return {
-      props: { error: true, message: error, slug, pk },
-    }
-  }
-}
+export const Head = () => <title>Event catalog preview</title>
