@@ -19,6 +19,10 @@ wrong event slug, browsed with an unresolved marker and denied `getItem`, and
 checked retry, held-inventory wording and time-slot presentation. The fixture
 recorded no cart or order. Report SHA-256:
 `fa25c70437654380cc2e64f6359ea6b102d6e9ecdb925086875e75176a6af03f`.
+The separate property-getter journey failed on published beta.31 in run
+`01a1db2a-50ec-7960-aae3-2144d39c9188`: the event check stopped before its
+first API read. The regression remains open until the SDK can import with a
+throwing storage getter while an explicit in-memory adapter is supplied.
 
 ## 2026-11-14: read-only event catalog
 
