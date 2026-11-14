@@ -32,6 +32,9 @@ getter fix is not available through its lockfile until a reviewed release.
 Independent review later found `cbf333b` could silently drop writes when storage
 disappeared before its first use. That candidate remains held; the getter-only
 run does not establish safe default-adapter persistence.
+The corrected unpublished SDK source `9b3809e` passed the isolated getter
+journey in Luna/high run `01a1db45-2e05-7411-9658-50cadea2c134` and its
+separate default-adapter transition tests. Published beta.31 remains unchanged.
 
 ## 2026-11-14: read-only event catalog
 
