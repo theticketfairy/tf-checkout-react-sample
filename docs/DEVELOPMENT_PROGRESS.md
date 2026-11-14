@@ -12,6 +12,14 @@ slug mismatch, without contacting a real host. The published beta.31 SDK still
 accesses the localStorage property during import, so a browser that throws on
 that property itself needs an SDK fix even though the preview uses memory.
 
+On sample `909cb5f` and central test `32827f1215`, Luna/high run
+`01a1db27-133a-71f7-bc05-69aab4a43cc4` passed with the published beta.31 SDK.
+It exercised the normal configured event route, rejected a wrong route and
+wrong event slug, browsed with an unresolved marker and denied `getItem`, and
+checked retry, held-inventory wording and time-slot presentation. The fixture
+recorded no cart or order. Report SHA-256:
+`fa25c70437654380cc2e64f6359ea6b102d6e9ecdb925086875e75176a6af03f`.
+
 ## 2026-11-14: read-only event catalog
 
 The configured event route can now fetch the published SDK's ticket catalog
